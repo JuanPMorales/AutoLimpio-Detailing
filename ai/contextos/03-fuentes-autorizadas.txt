@@ -2,6 +2,7 @@ FUENTES_CON_ID_Y_FECHA
 
 Todas las fuentes tienen estado DEMO.
 Versión: 1.0.
+Actualización técnica del inventario y de los controles parciales: 30 de noviembre de 2026.
 Fecha de elaboración ficticia: 24 de noviembre de 2026.
 
 F01 — Ficha del negocio
@@ -27,6 +28,8 @@ F06 — Política de privacidad propuesta
 Respalda: reglas previstas de minimización, consentimiento,
 conservación y derechos sobre los datos.
 No acredita que esos controles estén implementados.
+La sección “Conservación implementada” identifica los controles parciales del código;
+los demás plazos y garantías siguen siendo propuestas.
 
 F07 — Inventario de capacidades
 Respalda: funciones realmente disponibles y funciones deshabilitadas.

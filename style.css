@@ -206,6 +206,30 @@ h1, h2, h3, p, figure { margin: 0; }
 @media (max-width: 360px) { .contact-strip > div + div { border-left: 0; padding-left: 0; } .secondary-link { margin-left: 0; display: block; } .contact-details dl div { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .button { transition: none; } }
 
+/* Asistente conectado al backend; los datos del negocio siguen siendo DEMO. */
+.chat-privacy { padding: 14px 18px 0; font-size: 13px; line-height: 1.6; }
+.chat-privacy details { margin-bottom: 10px; }
+.chat-privacy summary { color: #2459b8; font-weight: 600; }
+.chat-privacy details p { margin-top: 10px; color: #526176; }
+.chat-consent { display: flex; align-items: flex-start; gap: 8px; }
+.chat-consent input { margin-top: 5px; flex-shrink: 0; }
+.chat-body[role="log"] { max-height: 330px; overflow-y: auto; scroll-behavior: smooth; }
+.chat-message p { white-space: pre-wrap; overflow-wrap: anywhere; }
+.chat-message .chat-sources { margin-top: 10px; padding-top: 8px; border-top: 1px solid #d7e0ed; font-size: 11px; }
+.chat-panel > .suggestions { margin: 0 18px 16px; }
+.suggestions button { padding: 7px 10px; border: 1px solid #c8d8f5; border-radius: 16px; background: #fff; color: #2459b8; font: inherit; font-size: 12px; }
+.suggestions button:hover:enabled { background: #edf3ff; }
+.suggestions button:disabled { opacity: .5; cursor: default; }
+.chat-input input:enabled { color: #162b42; background: #fff; }
+.chat-input button:enabled { background: #2464ef; color: #fff; cursor: pointer; }
+.chat-input button:disabled { opacity: .6; }
+.chat-status { margin: 10px 18px; min-height: 20px; font-size: 13px; color: #50617b; }
+.chat-status.error { color: #b4232c; padding: 10px; background: #fff2f1; border: 1px solid #f1c6c4; border-radius: 4px; }
+.chat-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 8px 18px; font-size: 12px; }
+.chat-actions button { padding: 5px 0; border: 0; color: #2459b8; background: transparent; font: inherit; text-decoration: underline; }
+.chat-actions a { text-decoration: underline; color: #526176; }
+@media (prefers-reduced-motion: reduce) { .chat-body[role="log"] { scroll-behavior: auto; } }
+
 
 /* Hero con vehículo recortado: el fondo pertenece a la página. */
 .hero {

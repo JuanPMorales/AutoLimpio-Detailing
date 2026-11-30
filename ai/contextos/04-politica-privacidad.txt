@@ -1,13 +1,20 @@
 POLITICA_PRIVACIDAD
 
-Estado: BORRADOR FICTICIO PARA UNA FUTURA INTEGRACIÓN.
+Estado: BORRADOR FICTICIO CON CONTROLES TÉCNICOS PARCIALES IMPLEMENTADOS.
 Responsable propuesto: AutoLimpio Detailing.
 Contacto ilustrativo: privacidad@autolimpio.example.
 Este correo no es operativo.
 
 ESTADO ACTUAL
-El chat es una maqueta con el campo de mensaje deshabilitado.
-No envía conversaciones a una API de IA.
+El sitio tiene un backend preparado para una API de IA compatible.
+Sin una clave configurada, no envía mensajes ni genera respuestas simuladas.
+Antes del primer envío se muestra el proveedor y el aviso aplicable,
+y el servidor exige una aceptación explícita de la versión actual.
+Al aceptar, se envían pregunta, historial reciente filtrado y contextos necesarios.
+El proveedor concreto se informa en el aviso generado por el servidor.
+Las condiciones de retención, uso y ubicación del tratamiento del proveedor
+deben revisarse antes de atender personas con datos reales.
+El negocio y sus datos siguen siendo ficticios; no hay canal operativo de privacidad.
 Las fotografías externas pueden generar solicitudes a sus
 proveedores; esto debe revisarse antes de publicar la política.
 
@@ -23,8 +30,10 @@ No solicitar nombre completo, cédula, placa, ubicación precisa,
 información financiera, datos de salud ni contraseñas.
 
 ENVÍO A UNA FUTURA API
-Antes del envío, el backend deberá ocultar datos personales
-detectados tanto en el mensaje como en el historial.
+Antes del envío, el backend oculta ciertos patrones detectados en
+el mensaje y el historial: correos, números largos, placas y datos
+etiquetados como documento, contraseña o código de verificación.
+Este filtro no detecta todos los nombres, direcciones ni otros datos personales.
 Este filtrado reduce riesgos, pero no garantiza anonimato total.
 El proveedor deberá recibir solo el contexto mínimo necesario.
 
@@ -56,6 +65,18 @@ CONSERVACIÓN PROPUESTA
 Estos plazos son decisiones de diseño propuestas, no plazos
 legales obligatorios. Deben implementarse y revisarse antes
 de anunciarlos como garantías al usuario.
+
+CONSERVACIÓN IMPLEMENTADA EN ESTA VERSIÓN
+- Historial: solo en memoria de la página; recargar o “Limpiar chat” lo elimina de esa página.
+- El servidor procesa las conversaciones para enviarlas, pero no las escribe en archivos ni registros.
+- Aceptación del aviso: identificador aleatorio, fecha y versión en memoria, hasta una hora.
+  Se pierde al reiniciar el servidor y se revoca mediante “Limpiar chat” o al desmarcar la casilla.
+- No existe una constancia persistente de 12 meses ni un sistema de registro de publicidad.
+- No se han configurado auditorías, copias de seguridad ni registros técnicos de 7 días.
+- El borrado local no acredita eliminación de solicitudes ya recibidas por el proveedor.
+- Se solicita store=false a OpenAI; esto no garantiza retención cero en sus sistemas.
+
+Estos controles parciales no convierten el borrador en una política legal definitiva.
 
 DERECHOS Y SOLICITUDES
 Permitir conocer, actualizar y rectificar los datos, solicitar

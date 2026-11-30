@@ -6,6 +6,7 @@
   <meta name="description" content="Lavado y cuidado de vehículos. Conoce nuestros servicios y consulta con un asesor.">
   <title>AutoLimpio — El cuidado que tu carro merece</title>
   <link rel="stylesheet" href="style.css">
+  <script src="chat.js" defer></script>
 </head>
 <body>
   <!-- Datos, fotografías y precios ilustrativos. Reemplazar antes de publicar. -->
@@ -54,13 +55,30 @@
   </main>
   <footer class="footer"><a class="logo" href="#inicio"><span aria-hidden="true">✦</span> autolimpio.</a><p>El cuidado se nota.</p><span>Diseño de muestra · Información editable</span><a href="#inicio">Volver al inicio</a></footer>
 
-  <!-- Panel visual sin JavaScript ni conexión de IA. details permite abrirlo y cerrarlo. -->
+  <!-- El navegador llama al backend; la clave de la API permanece en el servidor. -->
   <details class="chat-widget">
     <summary class="chat-launcher"><span aria-hidden="true">✦</span><span>Hablar con asistente</span></summary>
-    <section class="chat-panel" aria-label="Vista previa del asistente">
-      <header class="chat-top"><div><span class="chat-emblem" aria-hidden="true">✦</span><div><h2>Tu asistente de lavado</h2><p>Vista previa · Sin conexión de IA</p></div></div><span class="preview-badge">DEMO</span></header>
-      <div class="chat-body"><p class="chat-date">Tu carro, en buenas manos.</p><div class="chat-message assistant"><strong>AutoLimpio</strong><p>¡Hola! Este será tu espacio para consultar servicios, precios y horarios.</p></div><div class="suggestions" aria-label="Ejemplos de preguntas"><span>¿Qué lavado me recomiendas?</span><span>Consultar horarios</span></div><div class="chat-message user"><strong>Tú · Ejemplo</strong><p>¿Puedo reservar un lavado?</p></div><div class="chat-message chat-error"><strong>ⓘ Asistente no disponible</strong><p>Esta es una vista previa. Las consultas y reservas todavía no están habilitadas.</p><a href="#contacto">Hablar con asistente</a></div></div>
-      <div class="chat-input"><label class="visually-hidden" for="chat-question">Mensaje al asistente</label><input id="chat-question" placeholder="Chat disponible próximamente" disabled><button type="button" disabled aria-label="Enviar mensaje, no disponible">Enviar</button></div><p class="chat-disclaimer">Maqueta visual. No se envían mensajes.</p>
+    <section class="chat-panel" aria-label="Asistente virtual de IA">
+      <header class="chat-top"><div><span class="chat-emblem" aria-hidden="true">✦</span><div><h2>Tu asistente de lavado</h2><p id="chat-connection">Comprobando conexión…</p></div></div><span class="preview-badge">DEMO</span></header>
+      <div class="chat-privacy">
+        <details><summary>Cómo funciona y qué se envía</summary><p id="chat-notice">El asistente requiere el servidor de la aplicación. No compartas datos personales.</p></details>
+        <label class="chat-consent"><input id="chat-consent" type="checkbox" disabled> Leí el aviso y autorizo el envío de mis consultas a la IA para esta conversación.</label>
+      </div>
+      <div id="chat-messages" class="chat-body" role="log" aria-live="polite" aria-label="Mensajes de la conversación"></div>
+      <div class="suggestions" aria-label="Preguntas sugeridas">
+        <button type="button" data-question="¿Qué lavado me recomiendas?" disabled>Elegir un lavado</button>
+        <button type="button" data-question="¿Qué horarios tienen los domingos?" disabled>Consultar horarios</button>
+        <button type="button" data-question="¿Qué incluye el lavado completo?" disabled>Ver servicios</button>
+      </div>
+      <form id="chat-form" class="chat-input">
+        <label class="visually-hidden" for="chat-question">Mensaje al asistente</label>
+        <input id="chat-question" name="message" placeholder="Escribe tu pregunta…" maxlength="1500" autocomplete="off" required disabled>
+        <button id="chat-send" type="submit" disabled>Enviar</button>
+      </form>
+      <p id="chat-status" class="chat-status" role="status"></p>
+      <div class="chat-actions"><button id="chat-clear" type="button">Limpiar chat</button><a href="#contacto">Ver contacto de ejemplo</a></div>
+      <p class="chat-disclaimer">Información ficticia. Sin reservas ni transferencia a un asesor real.</p>
+      <noscript><p class="chat-status error">Activa JavaScript para utilizar el asistente.</p></noscript>
     </section>
   </details>
 </body>

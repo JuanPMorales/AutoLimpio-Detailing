@@ -1,0 +1,14 @@
+{
+  "name": "autolimpio-detailing",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Landing de AutoLimpio con asistente de IA y RAG local",
+  "engines": { "node": ">=22.9.0" },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server/index.js",
+    "dev": "node --env-file-if-exists=.env --watch server/index.js",
+    "test": "node --test",
+    "check": "node --check server/index.js && node --check chat.js"
+  }
+}
