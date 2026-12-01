@@ -116,5 +116,8 @@ test('adaptador envía parámetros compatibles y traduce errores sin exponer cue
   }
   await assert.rejects(queryProvider('s', [], config, async () => Response.json({})), { code: 'EMPTY_RESPONSE' });
   await assert.rejects(queryProvider('s', [], config, async () => { throw new DOMException('timeout', 'TimeoutError'); }), { code: 'TIMEOUT' });
+  const certificateError = new TypeError('fetch failed', { cause: { code: 'SELF_SIGNED_CERT_IN_CHAIN' } });
+  await assert.rejects(queryProvider('s', [], config, async () => { throw certificateError; }),
+    error => error.code === 'TLS_CERTIFICATE' && error.message.includes('npm start'));
   await assert.rejects(queryProvider('s', [], readConfig({})), { code: 'NOT_CONFIGURED' });
 });

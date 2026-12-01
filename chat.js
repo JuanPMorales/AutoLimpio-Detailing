@@ -66,7 +66,7 @@
     try {
       settings = await request('/api/config', undefined, AbortSignal.timeout(10000));
       document.querySelector('#chat-notice').textContent = settings.notice;
-      connection.textContent = settings.ready ? 'IA disponible · Información de ejemplo' : 'Pendiente de configurar';
+      connection.textContent = settings.ready ? 'IA configurada · Información de ejemplo' : 'Pendiente de configurar';
       if (showGreeting) addMessage(settings.greeting, 'assistant');
       setStatus(settings.ready ? 'Lee y acepta el aviso para comenzar.'
         : 'Falta la clave de la API. Configura AI_API_KEY en el archivo .env del servidor.', !settings.ready);

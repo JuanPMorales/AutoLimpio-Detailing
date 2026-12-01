@@ -4,7 +4,7 @@ Landing de lavado de vehículos con un asistente de IA y **RAG local**. Los prec
 
 ## Iniciar: pega tu clave y ejecuta
 
-1. Instala **Node.js 22.9 o superior**, preferiblemente una versión LTS.
+1. Instala **Node.js 24.6 o superior**, preferiblemente una versión LTS.
 2. Abre una terminal en la carpeta del proyecto.
 3. Abre **`.env`** en tu computadora. Si descargaste el repositorio de GitHub, crea ese archivo copiando la plantilla:
 
@@ -30,6 +30,10 @@ Landing de lavado de vehículos con un asistente de IA y **RAG local**. Los prec
 7. Abre **[http://127.0.0.1:3000](http://127.0.0.1:3000)**, despliega “Hablar con asistente”, lee el aviso, marca la autorización y escribe una consulta sin datos personales.
 
 Para aplicar cambios en `.env`, detén con `Ctrl+C` y ejecuta nuevamente `npm start`. No necesitas `npm install`: el servidor utiliza exclusivamente módulos incluidos en Node.js. `npm run dev` reinicia el backend al editar su código.
+
+El arranque usa `--use-system-ca` para confiar en los certificados ya instalados en el sistema operativo. Resuelve redes con certificados de empresa/antivirus sin desactivar la validación HTTPS. No uses `NODE_TLS_REJECT_UNAUTHORIZED=0` ni deshabilites certificados.
+
+Si una clave se compartió en un chat o captura, revócala en GroqCloud y genera una nueva. Pégala solo en `.env`, sin barras `\` al final de la línea, y reinicia. “IA configurada” solo indica que el servidor cargó una clave, no que Groq la haya validado.
 
 No abras el HTML con doble clic ni uses Live Server: el chat necesita el backend. Sin clave, la landing funciona y el panel indica que falta configurar el asistente; no se simulan respuestas de IA.
 
@@ -137,7 +141,9 @@ Sesiones y límites son de una instancia y se pierden al reiniciar. Para varias 
 | Mensaje | Solución |
 | --- | --- |
 | Falta la clave API | Completa `AI_API_KEY` en `.env` y reinicia. |
-| La API rechazó credenciales | Revisa proveedor, clave y acceso al modelo. |
+| La API rechazó la clave (401) | Genera una clave válida de Groq, pégala en `.env` y reinicia. La clave anterior puede estar revocada o ser incorrecta. |
+| La API rechazó el acceso (403) | Revisa permisos del proyecto, clave y modelo en GroqCloud. |
+| Error de certificado HTTPS | Actualiza Node.js y reinicia con `npm start`, que usa los certificados del sistema. No desactives TLS. |
 | Cuota o límite de API | Revisa saldo y cuotas en el panel del proveedor. |
 | Lee y acepta el aviso | Lee la versión actual y vuelve a marcar la casilla. |
 | Servidor no disponible | Ejecuta `npm start` y abre su URL, no el archivo HTML. |

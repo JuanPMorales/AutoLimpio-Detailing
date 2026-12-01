@@ -29,13 +29,23 @@ export async function queryProvider(system, messages, config, fetchImpl = fetch)
     });
     if (response.ok) data = await response.json();
   } catch (error) {
+    const certificateCodes = new Set(['SELF_SIGNED_CERT_IN_CHAIN', 'DEPTH_ZERO_SELF_SIGNED_CERT',
+      'UNABLE_TO_VERIFY_LEAF_SIGNATURE', 'UNABLE_TO_GET_ISSUER_CERT_LOCALLY']);
+    if (certificateCodes.has(error.cause?.code || error.code)) {
+      throw new ProviderError(502, 'El servidor no pudo validar el certificado HTTPS de la API. '
+        + 'Usa Node.js actualizado e inicia con npm start para cargar los certificados del sistema.', 'TLS_CERTIFICATE');
+    }
     const timeout = error.name === 'TimeoutError' || error.name === 'AbortError';
     throw new ProviderError(502, timeout ? 'La respuesta tardó demasiado. Vuelve a intentarlo.'
       : 'No pudimos conectar con el servicio de IA. Intenta nuevamente.', timeout ? 'TIMEOUT' : 'CONNECTION_FAILED');
   }
   if (!response.ok) {
-    if ([401, 403].includes(response.status)) {
-      throw new ProviderError(502, 'La API rechazó las credenciales. Revisa AI_API_KEY en el servidor.', 'PROVIDER_AUTH');
+    if (response.status === 401) {
+      throw new ProviderError(502, 'La API rechazó la clave (401). Genera una clave válida del proveedor, '
+        + 'reemplaza AI_API_KEY en .env y reinicia el servidor.', 'PROVIDER_AUTH');
+    }
+    if (response.status === 403) {
+      throw new ProviderError(502, 'La API rechazó el acceso (403). Revisa los permisos de la clave y del modelo.', 'PROVIDER_AUTH');
     }
     if (response.status === 429) {
       throw new ProviderError(503, 'La API alcanzó su cuota o límite de uso. Intenta más tarde.', 'PROVIDER_LIMIT');
