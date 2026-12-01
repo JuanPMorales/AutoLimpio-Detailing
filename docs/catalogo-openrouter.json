@@ -1,0 +1,81 @@
+{
+  "checkedAt": "2026-12-01T13:06:00.430Z",
+  "source": "https://openrouter.ai/api/v1/models",
+  "models": [
+    {
+      "id": "baidu/ernie-5.5-flash-preview:free",
+      "name": "Baidu: ERNIE-5.5-Flash-Preview (free)",
+      "developer": "Baidu",
+      "organization": "baidu",
+      "promptPrice": "0",
+      "completionPrice": "0",
+      "contextLength": 1024000,
+      "supportedParameters": [
+        "include_reasoning",
+        "max_tokens",
+        "reasoning",
+        "reasoning_effort",
+        "response_format",
+        "structured_outputs",
+        "temperature",
+        "tool_choice",
+        "tools",
+        "top_p"
+      ],
+      "url": "https://openrouter.ai/baidu/ernie-5.5-flash-preview%3Afree"
+    },
+    {
+      "id": "liquid/lfm-3-1.7b:free",
+      "name": "LiquidAI: LFM3-1.7B (free)",
+      "developer": "LiquidAI",
+      "organization": "liquid",
+      "promptPrice": "0",
+      "completionPrice": "0",
+      "contextLength": 262144,
+      "supportedParameters": [
+        "frequency_penalty",
+        "include_reasoning",
+        "logprobs",
+        "max_completion_tokens",
+        "max_tokens",
+        "min_p",
+        "presence_penalty",
+        "reasoning",
+        "repetition_penalty",
+        "response_format",
+        "seed",
+        "stop",
+        "structured_outputs",
+        "temperature",
+        "tool_choice",
+        "tools",
+        "top_k",
+        "top_logprobs",
+        "top_p"
+      ],
+      "url": "https://openrouter.ai/liquid/lfm-3-1.7b%3Afree"
+    },
+    {
+      "id": "google/gemma-4-31b-it:free",
+      "name": "Google: Gemma 4 31B (free)",
+      "developer": "Google",
+      "organization": "google",
+      "promptPrice": "0",
+      "completionPrice": "0",
+      "contextLength": 262144,
+      "supportedParameters": [
+        "include_reasoning",
+        "max_tokens",
+        "reasoning",
+        "response_format",
+        "seed",
+        "temperature",
+        "tool_choice",
+        "tools",
+        "top_p"
+      ],
+      "url": "https://openrouter.ai/google/gemma-4-31b-it%3Afree"
+    }
+  ],
+  "note": "Disponibilidad y tarifas consultadas; no son respuestas ni evaluación de calidad."
+}

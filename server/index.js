@@ -8,6 +8,9 @@ import { loadKnowledge, buildPrompt, publicSettings } from './context.js';
 import { prepareMessages, formatReply, redactPersonalData } from './privacy.js';
 import { queryProvider, ProviderError } from './provider.js';
 import { interpretAnswer } from './advisor.js';
+import { createMetrics, evaluationSnapshot } from './evaluation.js';
+import { createOpenRouterGateway } from './openrouter.js';
+import { questions, criteria, preferredModels, protocolVersion, academicPrompt } from '../activity/protocol.js';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const SESSION_MS = 60 * 60 * 1000;
@@ -40,6 +43,8 @@ export function createApp({ config = readConfig(), root = ROOT, fetchImpl = fetc
   const sessions = new Map();
   const limits = new Map();
   let activeRequests = 0;
+  const metrics = createMetrics(now);
+  const openRouter = createOpenRouterGateway(config, fetchImpl);
   const maintenance = () => {
     const time = now();
     for (const [token, session] of sessions) if (session.expires <= time) sessions.delete(token);
@@ -52,13 +57,42 @@ export function createApp({ config = readConfig(), root = ROOT, fetchImpl = fetc
     res.setHeader('Content-Security-Policy', "default-src 'self'; img-src 'self' https://images.unsplash.com; style-src 'self'; script-src 'self'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
     let pathname;
     try {
-      pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
-      if (req.method === 'GET' && pathname === '/api/config') {
+      const requestUrl = new URL(req.url, 'http://localhost');
+      pathname = decodeURIComponent(requestUrl.pathname);
+      const localEvaluation = pathname === '/evaluacion' || pathname === '/evaluacion/'
+        || pathname.startsWith('/evaluation/') || pathname === '/api/evaluation'
+        || pathname === '/actividad' || pathname === '/actividad/' || pathname.startsWith('/activity/')
+        || pathname.startsWith('/api/activity');
+      const loopback = ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.socket.remoteAddress);
+      const localHost = ['localhost', '127.0.0.1', '[::1]'].includes(new URL(`http://${req.headers.host}`).hostname);
+      if (localEvaluation && (!loopback || !localHost || req.headers['x-forwarded-for'] || req.headers.forwarded)) {
+        return send(res, 403, { error: 'La evaluación solo está disponible mediante acceso local directo.' });
+      }
+      if (req.method === 'GET' && pathname === '/api/evaluation') {
         const knowledge = await loadKnowledge(resolve(root, 'ai/contextos'), config);
-        return send(res, 200, publicSettings(knowledge, config));
+        return send(res, 200, evaluationSnapshot(config, knowledge, metrics));
+      }
+      if (req.method === 'GET' && pathname === '/api/models') {
+        return send(res, 200, config.backend === 'openrouter' ? await openRouter.catalog({ force: requestUrl.searchParams.get('refresh') === '1' })
+          : { models: [], checkedAt: null });
+      }
+      if (req.method === 'GET' && pathname === '/api/activity') {
+        return send(res, 200, { protocolVersion, questions, criteria, preferredModels,
+          provider: 'OpenRouter', configured: config.backend === 'openrouter' && config.configured,
+          backend: config.backend, repository: 'https://github.com/JuanPMorales/AutoLimpio-Detailing' });
+      }
+      if (req.method === 'GET' && pathname === '/api/config') {
+        let activeConfig = config;
+        if (config.backend === 'openrouter' && requestUrl.searchParams.has('model')) {
+          const model = requestUrl.searchParams.get('model');
+          await openRouter.validate(model);
+          activeConfig = { ...config, model };
+        }
+        const knowledge = await loadKnowledge(resolve(root, 'ai/contextos'), activeConfig);
+        return send(res, 200, publicSettings(knowledge, activeConfig));
       }
       if (pathname.startsWith('/api/')) {
-        if (req.method !== 'POST' || !['/api/chat', '/api/consent', '/api/revoke'].includes(pathname)) {
+        if (req.method !== 'POST' || !['/api/chat', '/api/consent', '/api/revoke', '/api/activity/run'].includes(pathname)) {
           return send(res, 404, { error: 'Ruta no disponible.' });
         }
         // No CORS abierto: se aceptan envíos solamente desde el origen de la página.
@@ -78,12 +112,15 @@ export function createApp({ config = readConfig(), root = ROOT, fetchImpl = fetc
         if (!data || typeof data !== 'object' || Array.isArray(data)) {
           return send(res, 400, { error: 'La solicitud debe contener un objeto JSON.', code: 'INVALID_JSON' });
         }
-        const knowledge = await loadKnowledge(resolve(root, 'ai/contextos'), config);
+        const activeConfig = config.backend === 'openrouter' ? { ...config, model: data.model || config.model } : config;
+        const knowledge = await loadKnowledge(resolve(root, 'ai/contextos'), activeConfig);
         if (pathname === '/api/consent') {
           if (data.accepted !== true || data.version !== knowledge.version) {
             return send(res, 409, { error: 'Lee y acepta la versión actual del aviso.', code: 'CONSENT_REQUIRED' });
           }
-          if (!config.configured) throw new ProviderError(503, 'Falta configurar la clave API.', 'NOT_CONFIGURED');
+          if (!config.configured) throw new ProviderError(503, config.backend === 'openrouter'
+            ? 'Falta OPENROUTER_API_KEY en .env. No reutilices la clave de Groq.' : 'Falta configurar la clave API.', 'NOT_CONFIGURED');
+          if (config.backend === 'openrouter') await openRouter.validate(activeConfig.model);
           if (sessions.size >= 1000) throw new ProviderError(503, 'Hay demasiadas sesiones. Intenta más tarde.', 'BUSY');
           if (token) sessions.delete(token);
           const newToken = randomBytes(24).toString('hex');
@@ -95,8 +132,13 @@ export function createApp({ config = readConfig(), root = ROOT, fetchImpl = fetc
           return send(res, 409, { error: 'Lee y acepta el aviso antes de enviar tu mensaje.', code: 'CONSENT_REQUIRED' });
         }
         if (!config.configured) throw new ProviderError(503, 'Falta configurar la clave API.', 'NOT_CONFIGURED');
+        const laboratory = pathname === '/api/activity/run';
+        const question = laboratory ? questions.find(q => q.id === data.questionId) : null;
+        if (laboratory && (config.backend !== 'openrouter' || !question)) {
+          return send(res, 400, { error: 'Selecciona una de las cuatro preguntas oficiales y utiliza OpenRouter.', code: 'INVALID_EXPERIMENT' });
+        }
         let messages;
-        try { messages = prepareMessages(data.messages); }
+        try { messages = prepareMessages(laboratory ? [{ role: 'user', content: question.text }] : data.messages); }
         catch (error) { return send(res, 400, { error: error.message, code: 'INVALID_MESSAGES' }); }
         const ip = req.socket.remoteAddress;
         const limit = limits.get(ip) || { count: 0, expires: now() + WINDOW_MS };
@@ -106,21 +148,41 @@ export function createApp({ config = readConfig(), root = ROOT, fetchImpl = fetc
         if (activeRequests >= 4) throw new ProviderError(503, 'El asistente está ocupado. Intenta nuevamente.', 'BUSY');
         limit.count += 1;
         limits.set(ip, limit);
-        const { system, sources } = buildPrompt(knowledge, messages, config);
+        const projectQuestion = !laboratory || question.id === 'proyecto';
+        const { system, sources } = projectQuestion ? buildPrompt(knowledge, messages, activeConfig)
+          : { system: academicPrompt(), sources: [] };
         session.busy = true;
         activeRequests += 1;
+        const callStarted = now();
         try {
-          const text = await queryProvider(system, messages, config, fetchImpl);
-          const result = interpretAnswer(text);
+          const completion = config.backend === 'openrouter'
+            ? await openRouter.send(system, messages, activeConfig.model, { structured: projectQuestion }) : null;
+          const text = completion?.text || await queryProvider(system, messages, activeConfig, fetchImpl);
+          const result = projectQuestion ? interpretAnswer(text) : { answer: text, advisor: null };
           const permitted = new Set(sources.map(source => source.id));
           const safeText = result.answer.replace(/\bF\d{2}\b/g, id => permitted.has(id) ? id : '[fuente no verificada]');
           const cited = sources.filter(source => new RegExp(`\\b${source.id}\\b`).test(safeText));
-          return send(res, 200, { reply: formatReply(safeText), sources: cited, advisor: result.advisor, acceptedMessage: messages.at(-1).content,
-            redacted: data.messages.some(m => redactPersonalData(m.content.trim()) !== m.content.trim()) });
+          metrics.success(now() - callStarted, Boolean(result.advisor));
+          const reply = formatReply(safeText);
+          return send(res, 200, { reply, sources: cited, advisor: result.advisor, acceptedMessage: messages.at(-1).content,
+            observation: laboratory ? { protocolVersion, questionId: question.id, question: question.text,
+              model: activeConfig.model, modelName: completion.modelInfo.name, developer: completion.modelInfo.developer,
+              answeredAt: new Date(now()).toISOString(), latencyMs: Math.max(0, now() - callStarted),
+              answer: reply, usage: completion.usage, promptPrice: '0', completionPrice: '0',
+              verification: 'pending', scope: projectQuestion ? 'RAG del lavadero' : 'Laboratorio académico separado' } : undefined,
+            redacted: !laboratory && data.messages.some(m => redactPersonalData(m.content.trim()) !== m.content.trim()) });
+        } catch (error) {
+          metrics.failure(now() - callStarted, error instanceof ProviderError ? error.code : 'INTERNAL_ERROR');
+          throw error;
         } finally { session.busy = false; activeRequests -= 1; }
       }
       if (!['GET', 'HEAD'].includes(req.method)) return send(res, 405, { error: 'Método no permitido.' });
-      const publicFiles = { '/': 'index.html', '/index.html': 'index.html', '/style.css': 'style.css', '/chat.js': 'chat.js' };
+      const publicFiles = { '/': 'index.html', '/index.html': 'index.html', '/style.css': 'style.css', '/chat.js': 'chat.js',
+        '/evaluacion': 'evaluation/index.html', '/evaluacion/': 'evaluation/index.html',
+        '/evaluation/app.js': 'evaluation/app.js', '/evaluation/style.css': 'evaluation/style.css',
+        '/evaluation/scoring.js': 'evaluation/scoring.js', '/actividad': 'activity/index.html',
+        '/actividad/': 'activity/index.html', '/activity/app.js': 'activity/app.js',
+        '/activity/protocol.js': 'activity/protocol.js', '/activity/style.css': 'activity/style.css' };
       let file = publicFiles[pathname];
       if (!file && pathname.startsWith('/assets/') && !pathname.includes('\\') && !pathname.includes('\0')) {
         const candidate = await realpath(resolve(root, pathname.slice(1)));
@@ -150,6 +212,6 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const server = createApp({ config });
   server.listen(config.port, config.host, () => {
     console.log(`AutoLimpio: http://${config.host}:${config.port}`);
-    console.log(config.configured ? `Asistente configurado · RAG: ${config.mode}` : 'Pega tu clave en AI_API_KEY dentro de .env y reinicia el servidor.');
+    console.log(config.configured ? `Asistente configurado · RAG: ${config.mode}` : `Pega tu clave en ${config.backend === 'openrouter' ? 'OPENROUTER_API_KEY' : 'AI_API_KEY'} dentro de .env y reinicia el servidor.`);
   });
 }

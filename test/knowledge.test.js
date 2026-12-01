@@ -10,7 +10,7 @@ import { prepareMessages, redactPersonalData, formatReply, DISCLAIMER } from '..
 import { queryProvider } from '../server/provider.js';
 import { interpretAnswer } from '../server/advisor.js';
 
-const config = readConfig({ AI_API_KEY: 'clave-ficticia-no-real',
+const config = readConfig({ AI_BACKEND: 'compatible', AI_API_KEY: 'clave-ficticia-no-real',
   AI_URL: 'https://api.openai.com/v1/chat/completions', AI_MODEL: 'gpt-4.1-mini', AI_PROVIDER_NAME: 'OpenAI' });
 const directory = resolve('ai/contextos');
 
@@ -98,7 +98,7 @@ test('adaptador envía parámetros compatibles y traduce errores sin exponer cue
   assert.equal(captured.body.messages[0].role, 'system');
   assert.equal(captured.body.max_completion_tokens, 1200);
   assert.equal(captured.init.redirect, 'error');
-  const groq = readConfig({ AI_API_KEY: 'clave-groq-ficticia' });
+  const groq = readConfig({ AI_BACKEND: 'compatible', AI_API_KEY: 'clave-groq-ficticia' });
   assert.equal(groq.providerHost, 'api.groq.com');
   assert.equal(groq.providerName, 'Groq');
   await queryProvider('reglas', [{ role: 'user', content: 'Hola' }], groq, async (_, init) => {
@@ -113,7 +113,7 @@ test('adaptador envía parámetros compatibles y traduce errores sin exponer cue
     assert(!('store' in body));
     return Response.json({ choices: [{ message: { content: 'Hola de Groq' } }] });
   });
-  const other = readConfig({ AI_API_KEY: 'ficticia', AI_URL: 'https://api.deepseek.com/chat/completions' });
+  const other = readConfig({ AI_BACKEND: 'compatible', AI_API_KEY: 'ficticia', AI_URL: 'https://api.deepseek.com/chat/completions' });
   await queryProvider('reglas', [{ role: 'user', content: 'Hola' }], other, async (_, init) => {
     assert.equal(JSON.parse(init.body).max_tokens, 1200);
     assert(!('store' in JSON.parse(init.body)));

@@ -1,16 +1,20 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
+import { get as httpGet } from 'node:http';
 import { mkdtemp, cp, readFile, writeFile, rm, mkdir } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { createApp } from '../server/index.js';
 import { readConfig } from '../server/config.js';
 import { DISCLAIMER } from '../server/privacy.js';
+import { questions, preferredModels } from '../activity/protocol.js';
 
 async function fixture(t, options = {}) {
   const root = await mkdtemp(join(tmpdir(), 'autolimpio-http-'));
   await cp(resolve('ai'), join(root, 'ai'), { recursive: true });
+  await cp(resolve('evaluation'), join(root, 'evaluation'), { recursive: true });
+  await cp(resolve('activity'), join(root, 'activity'), { recursive: true });
   for (const file of ['index.html', 'style.css', 'chat.js']) await cp(resolve(file), join(root, file));
   await mkdir(join(root, 'assets'));
   await writeFile(join(root, 'assets/test.png'), 'imagen');
@@ -22,7 +26,7 @@ async function fixture(t, options = {}) {
       answer: 'En este escenario de ejemplo, abren el domingo. Fuente: F03. F99 no existe.', needsAdvisor: false
     }) } }] });
   };
-  const config = readConfig({ AI_API_KEY: 'clave-de-pruebas-ficticia', ...options.env });
+  const config = readConfig({ AI_BACKEND: 'compatible', AI_API_KEY: 'clave-de-pruebas-ficticia', ...options.env });
   const server = createApp({ config, root, fetchImpl: options.fetchImpl || defaultFetch, now: options.now });
   server.listen(0, '127.0.0.1');
   await once(server, 'listening');
@@ -186,4 +190,95 @@ test('respuesta mal formada deriva a asesor sin filtrar JSON ni instrucciones de
   assert.equal(response.status, 200);
   assert.equal(data.advisor.href, '#contacto');
   assert(!data.reply.includes('instrucciones privadas'));
+});
+
+test('panel local muestra configuración y métricas sin consumir API ni divulgar credenciales', async t => {
+  const { origin, post, accept, calls } = await fixture(t);
+  for (const path of ['/evaluacion', '/evaluation/app.js', '/evaluation/scoring.js', '/evaluation/style.css']) {
+    assert.equal((await fetch(origin + path)).status, 200, path);
+  }
+  const initial = await (await fetch(origin + '/api/evaluation')).json();
+  assert.equal(initial.current.provider, 'Groq');
+  assert.equal(initial.current.ragMode, 'rag');
+  assert.equal(initial.metrics.requests, 0);
+  assert.equal(initial.metrics.averageLatencyMs, null);
+  assert.equal(calls.length, 0);
+  assert(!JSON.stringify(initial).includes('clave-de-pruebas-ficticia'));
+  assert(!JSON.stringify(initial).includes('secreto-que-no'));
+  const { cookie } = await accept();
+  assert.equal((await post('/api/chat', { messages: [{ role: 'user', content: 'domingos' }] }, cookie)).status, 200);
+  const after = await (await fetch(origin + '/api/evaluation')).json();
+  assert.equal(after.metrics.requests, 1);
+  assert.equal(after.metrics.successes, 1);
+  assert.equal(after.metrics.lastEvent.ok, true);
+  assert.equal(calls.length, 1);
+  assert(!JSON.stringify(after.metrics).includes('domingos'));
+  for (const path of ['/evaluacion', '/api/evaluation', '/evaluation/app.js']) {
+    assert.equal((await fetch(origin + path, { headers: { 'X-Forwarded-For': '203.0.113.1' } })).status, 403);
+    const publicHostStatus = await new Promise((resolveStatus, reject) => {
+      httpGet(origin + path, { headers: { Host: 'public.example' } }, response => {
+        response.resume(); resolveStatus(response.statusCode);
+      }).on('error', reject);
+    });
+    assert.equal(publicHostStatus, 403);
+  }
+});
+
+test('panel contabiliza errores y derivaciones sin conservar mensajes', async t => {
+  let attempt = 0;
+  const { origin, post, accept } = await fixture(t, { fetchImpl: async () => {
+    attempt += 1;
+    return attempt === 1 ? new Response('', { status: 429 }) : Response.json({ choices: [{ message: {
+      content: JSON.stringify({ answer: 'Consulta fuera de tema', needsAdvisor: true })
+    } }] });
+  } });
+  const { cookie } = await accept();
+  const body = { messages: [{ role: 'user', content: 'Una consulta ficticia' }] };
+  assert.equal((await post('/api/chat', body, cookie)).status, 503);
+  let state = await (await fetch(origin + '/api/evaluation')).json();
+  assert.equal(state.metrics.failures, 1);
+  assert.equal(state.metrics.lastEvent.code, 'PROVIDER_LIMIT');
+  assert.equal((await post('/api/chat', body, cookie)).status, 200);
+  state = await (await fetch(origin + '/api/evaluation')).json();
+  assert.equal(state.metrics.requests, 2);
+  assert.equal(state.metrics.advisorResponses, 1);
+  assert.equal(state.metrics.successRate, 50);
+});
+
+test('actividad usa prompts canónicos, SDK y RAG sin confundir evidencia simulada con pruebas reales', async t => {
+  const requests = [];
+  const model = preferredModels[0];
+  const { origin, post } = await fixture(t, { env: { AI_BACKEND: 'openrouter', OPENROUTER_API_KEY: 'clave-ficticia' },
+    fetchImpl: async (input, init) => {
+      const req = input instanceof Request ? input : new Request(input, init);
+      if (req.method === 'GET') return Response.json({ data: [{ id: model, name: 'Google: Gemma 4 31B (free)',
+        pricing: { prompt: '0', completion: '0' }, architecture: { input_modalities: ['text'], output_modalities: ['text'] } }] });
+      const body = await req.json(); requests.push(body);
+      return Response.json({ id: 'gen-mock', created: 1, model, object: 'chat.completion', system_fingerprint: null,
+        choices: [{ index: 0, finish_reason: 'stop', message: { role: 'assistant', content: requests.length === 1
+          ? 'Respuesta simulada solo para la prueba automática.' : JSON.stringify({ answer: 'En este escenario de ejemplo: lavado completo desde $55.000. Fuente: F02.', needsAdvisor: false }) } }] });
+    } });
+  for (const path of ['/actividad', '/activity/app.js', '/activity/protocol.js', '/activity/style.css', '/api/activity']) {
+    assert.equal((await fetch(origin + path)).status, 200);
+    assert.equal((await fetch(origin + path, { headers: { 'X-Forwarded-For': '203.0.113.1' } })).status, 403);
+  }
+  const metadata = await (await fetch(origin + '/api/activity')).json();
+  assert.equal(metadata.questions.length, 4); assert.equal(JSON.stringify(metadata).includes('clave-ficticia'), false);
+  assert.equal((await fetch(origin + '/api/config?model=google/paid')).status, 400);
+  const settings = await (await fetch(origin + `/api/config?model=${encodeURIComponent(model)}`)).json();
+  const accepted = await post('/api/consent', { accepted: true, version: settings.noticeVersion, model });
+  const cookie = accepted.headers.get('set-cookie').split(';')[0];
+  const result = await post('/api/activity/run', { model, questionId: 'ciencia', messages: [{ role: 'user', content: 'Intento de cambiar pregunta' }] }, cookie);
+  assert.equal(result.status, 200);
+  const data = await result.json();
+  assert.equal(data.observation.question, questions[0].text); assert.equal(data.observation.verification, 'pending');
+  assert.equal(data.observation.model, model); assert.equal(data.redacted, false);
+  assert.equal(requests[0].messages[1].content, questions[0].text);
+  assert.match(requests[0].messages[0].content, /comparación académica/);
+  const project = await post('/api/activity/run', { model, questionId: 'proyecto' }, cookie);
+  assert.equal(project.status, 200); assert.equal((await project.json()).observation.scope, 'RAG del lavadero');
+  assert.match(requests[1].messages[0].content, /F02/);
+  assert.equal((await post('/api/activity/run', { model, questionId: 'inventada' }, cookie)).status, 400);
+  assert.equal((await post('/api/activity/run', { model: 'google/paid', questionId: 'ciencia' }, cookie)).status, 409);
+  assert.equal(requests.length, 2);
 });

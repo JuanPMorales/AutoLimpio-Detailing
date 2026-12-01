@@ -6,17 +6,23 @@ export function readConfig(env = process.env) {
     }
     return value;
   };
-  const apiUrl = env.AI_URL || 'https://api.groq.com/openai/v1/chat/completions';
+  const backend = env.AI_BACKEND || 'openrouter';
+  if (!['openrouter', 'compatible'].includes(backend)) throw new Error('AI_BACKEND debe ser openrouter o compatible.');
+  const apiUrl = backend === 'openrouter' ? 'https://openrouter.ai/api/v1/chat/completions'
+    : env.AI_URL || 'https://api.groq.com/openai/v1/chat/completions';
   const url = new URL(apiUrl);
   if (url.protocol !== 'https:' || url.username || url.password || url.search || url.hash) {
     throw new Error('AI_URL debe ser una URL HTTPS sin credenciales ni parámetros.');
   }
   const mode = env.CONTEXT_MODE || 'rag';
   if (!['rag', 'full'].includes(mode)) throw new Error('CONTEXT_MODE debe ser rag o full.');
-  const apiKey = (env.AI_API_KEY || '').trim();
+  // Nunca reutilizar una clave de Groq con OpenRouter.
+  const apiKey = (backend === 'openrouter' ? env.OPENROUTER_API_KEY || '' : env.AI_API_KEY || '').trim();
   return {
-    apiUrl, apiKey, model: env.AI_MODEL || 'openai/gpt-oss-20b', mode,
-    providerName: env.AI_PROVIDER_NAME || (url.hostname === 'api.groq.com' ? 'Groq' : url.hostname),
+    backend, apiUrl, apiKey,
+    model: backend === 'openrouter' ? env.OPENROUTER_MODEL || 'google/gemma-4-31b-it:free'
+      : env.AI_MODEL || 'openai/gpt-oss-20b', mode,
+    providerName: backend === 'openrouter' ? 'OpenRouter' : env.AI_PROVIDER_NAME || (url.hostname === 'api.groq.com' ? 'Groq' : url.hostname),
     providerHost: url.hostname,
     businessName: env.BUSINESS_NAME || 'AutoLimpio Detailing',
     configured: Boolean(apiKey && !/REEMPLAZAR|TU_CLAVE|PEGA_AQUI/i.test(apiKey)),

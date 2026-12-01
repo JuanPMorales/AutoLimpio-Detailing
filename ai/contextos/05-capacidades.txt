@@ -7,7 +7,10 @@ DISPONIBLE EN EL CÓDIGO
 - Navegar por la landing, preguntas frecuentes y panel del asistente.
 - Leer automáticamente los cinco contextos desde el servidor en cada consulta.
 - Recuperar fragmentos por palabras, con fuentes F01-F07 y restricciones obligatorias.
-- Enviar mensajes a una API compatible con Chat Completions cuando exista una clave válida.
+- Enviar mensajes mediante el SDK oficial de OpenRouter cuando exista una clave válida.
+- Seleccionar variantes :free de chat de texto validadas en el catálogo con entrada y salida a cero; no usar alternativas de pago.
+- Comparar tres modelos con cuatro preguntas fijas en un laboratorio académico local separado del chat comercial.
+- Registrar respuestas de pruebas, tiempos y notas en memoria de esa página y descargarlos por decisión del equipo.
 - Mostrar respuestas diferenciadas, espera y errores reales en rojo.
 - Mantener hasta cinco turnos recientes en memoria del navegador.
 - Limpiar el historial de esta página y revocar su sesión de autorización.
@@ -19,7 +22,8 @@ DISPONIBLE EN EL CÓDIGO
 - Mostrar “Hablar con un asesor” cuando la consulta esté fuera de alcance, no tenga respaldo o solicite una persona. Esta opción solo lleva a la sección de contacto ficticio, sin transferencia real.
 
 CONDICIONES DE CONEXIÓN
-Si no está configurada AI_API_KEY, no se envían mensajes ni se simulan respuestas.
+En el modo OpenRouter, sin OPENROUTER_API_KEY no se envían mensajes ni se simulan respuestas.
+La integración anterior requiere AI_BACKEND=compatible y AI_API_KEY; no se reutiliza esa clave en OpenRouter.
 Una clave configurada no acredita que sea válida ni que haya saldo o acceso al modelo.
 Solo una respuesta exitosa del proveedor confirma que esa consulta pudo completarse.
 La fecha actual y la aceptación de la sesión las añade el servidor; no las deduzcas del historial.

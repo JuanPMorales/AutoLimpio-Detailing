@@ -1,12 +1,6 @@
 import { ASSISTANT_SCHEMA } from './advisor.js';
-
-export class ProviderError extends Error {
-  constructor(status, message, code) {
-    super(message);
-    this.status = status;
-    this.code = code;
-  }
-}
+import { ProviderError } from './errors.js';
+export { ProviderError } from './errors.js';
 
 export async function queryProvider(system, messages, config, fetchImpl = fetch) {
   if (!config.configured) {

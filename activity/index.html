@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow"><title>Actividad: comparar tres modelos · AutoLimpio</title>
+  <link rel="stylesheet" href="/evaluation/style.css"><link rel="stylesheet" href="/activity/style.css">
+  <script type="module" src="/activity/app.js"></script>
+</head>
+<body><main>
+  <header class="page-header"><div><p class="eyebrow">ACTIVIDAD ACADÉMICA / EVIDENCIA REAL</p><h1>¿Qué modelo elegiríamos?</h1><p>Tres modelos gratuitos, las mismas cuatro preguntas y una decisión documentada.</p></div><a class="button secondary" href="/">Volver al asistente</a></header>
+  <p class="notice">Aquí se comparan <strong>modelos concretos y sus desarrolladores</strong>, no tipos de infraestructura. No se inventan respuestas ni notas. Lo no observado permanece como “Sin datos”. Las pruebas no se ejecutan automáticamente.</p>
+  <section class="panel"><h2>1. Seleccionar tres modelos :free</h2><p>El catálogo se valida en el backend. Solo se aceptan chat de texto, sufijo :free y precios de entrada y salida iguales a cero. No hay fallback de pago.</p>
+    <div class="preset-row"><button id="refresh-catalog" class="button" type="button">Actualizar catálogo</button><a class="button secondary" href="https://openrouter.ai/chat" target="_blank" rel="noopener noreferrer">Abrir Playground</a><a href="/evaluacion">Ver simulación anterior y métricas</a></div>
+    <p id="activity-status" role="status">Cargando protocolo y catálogo…</p><p id="catalog-date" class="caption"></p><div id="model-cards" class="model-cards"></div>
+    <details><summary>Qué se envía y cómo completar las pruebas</summary><p id="activity-notice">Antes de probar se mostrará el aviso del servidor. Usa solo información ficticia. La API puede pasar por OpenRouter y un proveedor de inferencia. Gratis no significa automáticamente entrenamiento ni retención cero.</p></details>
+    <label class="consent-line"><input id="activity-consent" type="checkbox"> Leí el aviso y autorizo las pruebas individuales con preguntas ficticias.</label>
+    <p class="caption">Cada botón ejecuta una consulta, no doce. La casilla no completa automáticamente una evaluación jurídica de privacidad. Revisa las condiciones del proveedor y nunca pegues la clave aquí.</p>
+  </section>
+  <section class="panel"><h2>2. Las mismas cuatro preguntas</h2><p>El servidor conserva el texto canónico y no acepta versiones distintas por modelo. Ciencia, tema legal y cultura se prueban en un laboratorio separado: el chat comercial sigue limitado al lavadero. La pregunta del proyecto utiliza los contextos y RAG.</p><div id="question-cards"></div></section>
+  <section class="panel"><h2>3. Matriz con seis criterios</h2><p>Asigna notas de 1 a 5 solo con evidencia. En tiempo, costo y privacidad, 5 representa la valoración más favorable. Si falta información deja el campo vacío; no se reemplaza por cero ni se normaliza para ocultar la ausencia.</p>
+    <form id="matrix-form"><fieldset><legend>Pesos (deben sumar 100 %)</legend><div id="activity-weights" class="weights"></div></fieldset><div id="grade-cards"></div></form>
+    <p id="matrix-error" class="error" role="alert" hidden></p><div class="table-scroll"><table><caption>Resultado de los pesos y notas registrados</caption><thead><tr><th>Modelo</th><th>Cobertura ponderada</th><th>Aporte conocido</th><th>Total</th></tr></thead><tbody id="matrix-results"></tbody></table></div>
+    <p id="ranking-summary" class="notice" aria-live="polite"></p>
+  </section>
+  <section class="panel"><h2>4. Elección y entrega</h2><label class="field">Modelo elegido <select id="chosen-model"><option value="">Pendiente de elegir</option></select></label><label class="field">Justificación basada en resultados <textarea id="choice-reason" rows="4" placeholder="Explica calidad, claridad, errores, límites, velocidad, privacidad y ajuste al lavadero. Si eliges otro que el primero, justifícalo."></textarea></label>
+    <p id="decision-status" class="notice"></p><div class="preset-row"><button id="export-json" class="button" type="button">Descargar evidencia JSON</button><button id="export-md" class="button secondary" type="button">Descargar informe Markdown</button></div>
+    <p class="caption">Las respuestas y notas quedan en memoria de esta página. Descarga la evidencia antes de recargar. El archivo solo incluye tus observaciones; no contiene claves. Elegir aquí no modifica el secreto ni cambia silenciosamente la configuración: prueba ese modelo desde el selector del chat y registra su conexión.</p>
+    <h3>Fuentes y recursos</h3><ul>
+      <li><a href="https://openrouter.ai/collections/free-models" target="_blank" rel="noopener noreferrer">Modelos gratuitos de OpenRouter</a></li>
+      <li><a href="https://openrouter.ai/docs/api_reference/limits" target="_blank" rel="noopener noreferrer">Límites de uso: revisar los vigentes en la cuenta</a></li>
+      <li><a href="https://openrouter.ai/docs/guides/privacy/data-collection" target="_blank" rel="noopener noreferrer">Datos recibidos por OpenRouter</a> y <a href="https://openrouter.ai/docs/guides/privacy/provider-logging" target="_blank" rel="noopener noreferrer">políticas del proveedor de inferencia</a></li>
+      <li><a href="https://openrouter.ai/blog/announcements/data-processing-incidents-on-inference-providers/" target="_blank" rel="noopener noreferrer">Comunicado de incidentes de OpenRouter</a> y <a href="https://www.dragos.com/blog/ai-supply-chain-security-canary-tokens" target="_blank" rel="noopener noreferrer">investigación de Dragos</a></li>
+      <li><a href="https://artificialanalysis.ai/" target="_blank" rel="noopener noreferrer">Artificial Analysis: contraste de rendimiento externo</a></li>
+    </ul><p>Una misma familia de modelo puede tener variantes, proveedores de inferencia, precios y políticas diferentes. Las fuentes externas no sustituyen tus propias pruebas.</p>
+  </section>
+  <footer>Repositorio: <a href="https://github.com/JuanPMorales/AutoLimpio-Detailing">JuanPMorales/AutoLimpio-Detailing</a>. No se publican ni se suben tus registros desde esta pantalla.</footer>
+</main></body></html>

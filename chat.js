@@ -6,6 +6,9 @@
   const connection = document.querySelector('#chat-connection');
   const consent = document.querySelector('#chat-consent');
   const send = document.querySelector('#chat-send');
+  const modelSelect = document.querySelector('#chat-model');
+  let selectedModel = '';
+  let catalogReady = false;
   const suggestions = [...document.querySelectorAll('[data-question]')];
   let settings;
   let history = [];
@@ -16,11 +19,12 @@
   let revocation = Promise.resolve();
 
   function updateControls() {
-    const enabled = Boolean(settings?.ready && consent.checked && !busy);
+    const enabled = Boolean(settings?.ready && (settings.backend !== 'openrouter' || catalogReady) && consent.checked && !busy);
     field.disabled = !enabled;
     send.disabled = !enabled;
     consent.disabled = !settings?.ready || busy;
     suggestions.forEach(button => { button.disabled = !enabled; });
+    modelSelect.disabled = busy || !catalogReady;
   }
 
   function setStatus(text, error = false) {
@@ -77,12 +81,12 @@
 
   async function loadSettings(showGreeting = false) {
     try {
-      settings = await request('/api/config', undefined, AbortSignal.timeout(10000));
+      settings = await request(`/api/config${selectedModel ? `?model=${encodeURIComponent(selectedModel)}` : ''}`, undefined, AbortSignal.timeout(15000));
       document.querySelector('#chat-notice').textContent = settings.notice;
       connection.textContent = settings.ready ? 'IA configurada · Información de ejemplo' : 'Pendiente de configurar';
       if (showGreeting) addMessage(settings.greeting, 'assistant');
       setStatus(settings.ready ? 'Lee y acepta el aviso para comenzar.'
-        : 'Falta la clave de la API. Configura AI_API_KEY en el archivo .env del servidor.', !settings.ready);
+        : `Falta la clave de la API. Configura ${settings.backend === 'openrouter' ? 'OPENROUTER_API_KEY' : 'AI_API_KEY'} en el archivo .env del servidor.`, !settings.ready);
     } catch {
       settings = undefined;
       connection.textContent = 'Servidor no disponible';
@@ -115,11 +119,12 @@
     try {
       await revocation;
       if (!accepted) {
-        await request('/api/consent', { accepted: true, version: settings.noticeVersion }, signal);
+        await request('/api/consent', { accepted: true, version: settings.noticeVersion, model: selectedModel || settings.model }, signal);
         accepted = true;
       }
       content = addMessage(question, 'user');
       const result = await request('/api/chat', {
+        model: selectedModel || settings.model,
         messages: [...history.slice(-10), { role: 'user', content: question }]
       }, signal);
       if (currentGeneration !== generation) return;
@@ -172,5 +177,42 @@
     updateControls();
   });
 
-  loadSettings(true);
+  modelSelect.addEventListener('change', async () => {
+    selectedModel = modelSelect.value;
+    catalogReady = Boolean(selectedModel);
+    history = []; accepted = false; consent.checked = false;
+    log.replaceChildren();
+    revocation = request('/api/revoke', {}).catch(() => {});
+    await loadSettings(true);
+  });
+
+  async function initialize() {
+    await loadSettings(true);
+    if (settings?.backend !== 'openrouter') return;
+    document.querySelector('#chat-model-picker').hidden = false;
+    try {
+      const catalog = await request('/api/models', undefined, AbortSignal.timeout(15000));
+      modelSelect.replaceChildren();
+      catalog.models.forEach(model => {
+        const option = document.createElement('option'); option.value = model.id;
+        option.textContent = `${model.name} · entrada/salida $0`; modelSelect.append(option);
+      });
+      catalogReady = catalog.models.length > 0;
+      if (!catalogReady) throw new Error('No hay variantes :free disponibles.');
+      const available = catalog.models.some(model => model.id === settings.model);
+      if (available) { modelSelect.value = settings.model; selectedModel = settings.model; }
+      else {
+        const placeholder = document.createElement('option'); placeholder.value = ''; placeholder.textContent = 'Selecciona otra variante gratuita';
+        modelSelect.prepend(placeholder); modelSelect.value = ''; catalogReady = false;
+        modelSelect.disabled = false;
+      }
+      document.querySelector('#chat-catalog-status').textContent = 'Solo variantes :free verificadas. Sin cambios automáticos a modelos de pago.';
+      updateControls();
+      if (!available) { modelSelect.disabled = false; setStatus('El modelo configurado ya no está en el catálogo. Elige otra variante gratuita.', true); }
+    } catch {
+      catalogReady = false; updateControls();
+      setStatus('No se pudo cargar el catálogo gratuito. Recarga para reintentar; no se usarán modelos de pago.', true);
+    }
+  }
+  initialize();
 })();

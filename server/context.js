@@ -66,11 +66,13 @@ export function buildPrompt(knowledge, messages, config) {
 export function publicSettings(knowledge, config) {
   return {
     ready: config.configured,
+    backend: config.backend,
+    model: config.model,
     businessName: config.businessName,
     mode: config.mode,
     noticeVersion: knowledge.version,
     notice: `Al enviar, compartimos tu pregunta, hasta cinco turnos recientes y el contexto necesario con `
-      + `${config.providerName} (${config.providerHost}). Usamos patrones para ocultar ciertos datos personales; `
+      + `${config.providerName} (${config.providerHost}) y, cuando es un intermediario, con el proveedor de inferencia que atienda la consulta. Usamos patrones para ocultar ciertos datos personales; `
       + 'no detectan todos los datos ni garantizan anonimato. No compartas información personal. '
       + 'El historial queda en la memoria de esta página y se borra al recargar o al pulsar “Limpiar chat”. '
       + 'El servidor no guarda conversaciones en archivos. Conserva tu aceptación en memoria hasta una hora. '

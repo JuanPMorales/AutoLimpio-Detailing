@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Evaluación de IA · AutoLimpio</title>
+  <link rel="stylesheet" href="/evaluation/style.css">
+  <script type="module" src="/evaluation/app.js"></script>
+</head>
+<body>
+  <main>
+    <header class="page-header"><div><p class="eyebrow">AUTOLIMPIO / HERRAMIENTA LOCAL</p><h1>¿Cómo está nuestra IA?</h1><p>Compara alternativas y revisa la configuración que utiliza el asistente.</p></div><a class="button secondary" href="/">Volver al lavadero</a></header>
+    <p class="notice"><strong>Simulación anterior de infraestructura: las notas son supuestos de ejemplo.</strong> No comparan tres modelos concretos ni demuestran su calidad, privacidad, costo o velocidad. Modificar el ranking no cambia el chat. <a href="/actividad">Abrir la actividad de tres modelos gratuitos</a>.</p>
+
+    <section class="panel" aria-labelledby="current-title"><div class="section-top"><div><p class="eyebrow">CONFIGURACIÓN ACTUAL</p><h2 id="current-title">Nuestro asistente</h2></div><button id="refresh" class="button" type="button">Actualizar estado</button></div>
+      <p id="status" role="status">Cargando el estado del servidor…</p>
+      <dl id="configuration" class="configuration"></dl>
+      <p id="category-note" class="muted"></p>
+    </section>
+
+    <section class="panel" aria-labelledby="metrics-title"><h2 id="metrics-title">Consultas observadas en este servidor</h2><p class="muted">Incluye llamadas del chat y del laboratorio desde que arrancó este proceso. Actualizar este panel no llama a un modelo ni consume tokens.</p>
+      <dl id="metrics" class="metrics"></dl><p id="last-event" class="muted"></p>
+      <p class="caption">Una llamada exitosa indica que la API devolvió texto; no califica su exactitud. La latencia incluye la espera del proveedor. No se calculan costos monetarios ni se convierten estos datos en notas de 1 a 5.</p>
+    </section>
+
+    <section class="panel" aria-labelledby="comparison-title"><div class="section-top"><div><p class="eyebrow">COMPARACIÓN PONDERADA</p><h2 id="comparison-title">Ajusta lo que más importa</h2></div><button id="reset" class="button secondary" type="button">Restablecer ejemplo</button></div>
+      <div class="preset-row"><button type="button" class="button secondary" id="base-preset">Pesos iniciales</button><button type="button" class="button secondary" id="quality-preset">Priorizar calidad</button></div>
+      <form id="evaluation-form">
+        <fieldset><legend>Importancia de cada criterio</legend><p class="muted">Se normaliza automáticamente a 100 %. Todos los criterios usan una escala favorable: 5 es mejor.</p>
+          <div class="weights">
+            <label>Calidad <input id="weight-calidad" type="number" min="0" max="100" step="1" value="40" required></label>
+            <label>Costo <input id="weight-costo" type="number" min="0" max="100" step="1" value="20" required></label>
+            <label>Privacidad <input id="weight-privacidad" type="number" min="0" max="100" step="1" value="30" required></label>
+            <label>Latencia <input id="weight-latencia" type="number" min="0" max="100" step="1" value="10" required></label>
+          </div><p id="normalized-weights" class="caption"></p>
+        </fieldset>
+        <fieldset><legend>Calificaciones de ejemplo (editables)</legend><p class="muted">Costo: 5 significa más económico. Latencia: 5 significa más rápido. Privacidad: 5 representa una valoración más favorable, no una certificación.</p>
+          <div class="table-scroll"><table><caption class="visually-hidden">Calificaciones para comparar opciones de IA</caption><thead><tr><th scope="col">Opción</th><th scope="col">Calidad</th><th scope="col">Costo</th><th scope="col">Privacidad</th><th scope="col">Latencia</th></tr></thead><tbody id="scores"></tbody></table></div>
+        </fieldset>
+        <label class="minimum">Privacidad mínima requerida <select id="privacy-minimum"><option value="1">1 de 5</option><option value="2">2 de 5</option><option value="3">3 de 5</option><option value="4" selected>4 de 5</option><option value="5">5 de 5</option></select></label>
+      </form>
+      <p id="input-error" class="error" role="alert" hidden></p>
+      <div id="results"><h3>Ranking de todas las opciones</h3><p class="caption">El ranking incluye todas las opciones. La elección final excluye las que no cumplen la privacidad mínima.</p><ol id="ranking" class="ranking"></ol><div class="selection" aria-live="polite"><p class="eyebrow">OPCIÓN QUE CUMPLE EL FILTRO</p><p id="chosen" class="chosen"></p><p id="current-assessment"></p></div></div>
+      <details class="formula"><summary>Cómo se calcula</summary><p>Puntaje = calidad × su peso + costo × su peso + privacidad × su peso + latencia × su peso.</p><p>Los puntajes se redondean a dos decimales, como en tu función original. En empates se conserva el orden original. La elección requiere que la nota de privacidad sea mayor o igual al mínimo.</p></details>
+    </section>
+    <footer>Los cambios de esta pantalla permanecen en memoria del navegador. Recargar restaura el ejemplo. Las estadísticas del servidor se pierden al reiniciarlo.</footer>
+  </main>
+</body>
+</html>

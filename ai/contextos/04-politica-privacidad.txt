@@ -11,7 +11,10 @@ Sin una clave configurada, no envía mensajes ni genera respuestas simuladas.
 Antes del primer envío se muestra el proveedor y el aviso aplicable,
 y el servidor exige una aceptación explícita de la versión actual.
 Al aceptar, se envían pregunta, historial reciente filtrado y contextos necesarios.
-El proveedor concreto se informa en el aviso generado por el servidor.
+El servicio actual de acceso es OpenRouter, que puede enviar la consulta a un proveedor de inferencia.
+El desarrollador del modelo puede ser una organización distinta de esos servicios.
+Se solicita data_collection=deny y no usar proveedores alternativos automáticos.
+Estos parámetros de enrutamiento no acreditan anonimato, retención cero ni cumplimiento legal.
 Las condiciones de retención, uso y ubicación del tratamiento del proveedor
 deben revisarse antes de atender personas con datos reales.
 El negocio y sus datos siguen siendo ficticios; no hay canal operativo de privacidad.
@@ -74,7 +77,9 @@ CONSERVACIÓN IMPLEMENTADA EN ESTA VERSIÓN
 - No existe una constancia persistente de 12 meses ni un sistema de registro de publicidad.
 - No se han configurado auditorías, copias de seguridad ni registros técnicos de 7 días.
 - El borrado local no acredita eliminación de solicitudes ya recibidas por el proveedor.
-- Se solicita store=false a OpenAI; esto no garantiza retención cero en sus sistemas.
+- En OpenRouter se solicita data_collection=deny; hay que revisar también sus ajustes y las políticas del endpoint de inferencia antes de usar datos reales.
+- En el modo compatible anterior se solicita store=false solo a OpenAI; no garantiza retención cero.
+- En el laboratorio local, respuestas y notas solo se conservan en memoria hasta recargar; el equipo puede descargarlas explícitamente. El archivo descargado queda bajo su control.
 
 Estos controles parciales no convierten el borrador en una política legal definitiva.
 
