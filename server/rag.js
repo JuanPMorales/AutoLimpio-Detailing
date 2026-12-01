@@ -49,5 +49,9 @@ export function retrieve(chunks, query, previousQuery = '') {
   }).sort((a, b) => b.score - a.score);
   const selected = allServices ? candidates.filter(c => c.title === 'SERVICIOS Y PRECIOS DE EJEMPLO')
     : candidates[0]?.score >= 0.3 ? candidates.filter(c => c.score >= 0.3).slice(0, 4) : candidates;
-  return [...chunks.filter(c => c.fixed), ...selected];
+  // Los paquetes deben conservar las inclusiones y exclusiones de sus componentes.
+  const needsComplete = selected.some(c => /^- Lavado (completo|premium):/m.test(c.text));
+  const related = needsComplete ? chunks.filter(c => /^- Lavado (exterior|interior|completo):/m.test(c.text)) : [];
+  const unique = new Map([...chunks.filter(c => c.fixed), ...selected, ...related].map(c => [c.id, c]));
+  return [...unique.values()];
 }

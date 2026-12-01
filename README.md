@@ -20,7 +20,7 @@ Landing de lavado de vehículos con un asistente de IA y **RAG local**. Los prec
 
    **Ese es el único lugar donde debes pegar la clave.** No la pongas en `chat.js`, el HTML ni los contextos. `.env` está excluido de Git y el servidor no permite descargarlo.
 
-5. La configuración inicial utiliza **Groq** y `llama-3.3-70b-versatile`. Crea tu clave en [GroqCloud](https://console.groq.com/keys). Necesitas acceso al modelo y cuota disponible. Si tu cuenta utiliza otro modelo, cambia `AI_MODEL` por uno de los [modelos disponibles](https://console.groq.com/docs/models).
+5. La configuración inicial utiliza **Groq** y `openai/gpt-oss-20b`. Crea tu clave en [GroqCloud](https://console.groq.com/keys). Necesitas acceso al modelo y cuota disponible. Si tu cuenta utiliza otro modelo, cambia `AI_MODEL` por uno de los [modelos disponibles](https://console.groq.com/docs/models). El anterior modelo `llama-3.3-70b-versatile` puede no estar disponible para tu cuenta; no lo conserves al migrar una configuración anterior.
 6. Inicia la aplicación:
 
    ```powershell
@@ -43,13 +43,13 @@ No abras el HTML con doble clic ni uses Live Server: el chat necesita el backend
 | --- | --- |
 | `AI_API_KEY` | Vacía: pega aquí tu clave. |
 | `AI_URL` | `https://api.groq.com/openai/v1/chat/completions` |
-| `AI_MODEL` | `llama-3.3-70b-versatile` |
+| `AI_MODEL` | `openai/gpt-oss-20b` |
 | `AI_PROVIDER_NAME` | `Groq`, nombre mostrado en el aviso. |
 | `BUSINESS_NAME` | `AutoLimpio Detailing`, sustituye la variable de la plantilla. |
 | `CONTEXT_MODE` | `rag`; utiliza `full` para enviar todo el catálogo. |
 | `HOST` / `PORT` | `127.0.0.1` / `3000`. |
 | `AI_TIMEOUT_MS` | `30000`, espera máxima de la API. |
-| `AI_MAX_OUTPUT_TOKENS` | `700`, límite de salida solicitado. |
+| `AI_MAX_OUTPUT_TOKENS` | `1200`, límite de salida solicitado, incluidos tokens internos del modelo. |
 | `SECURE_COOKIES` | `false` localmente; `true` al servir por HTTPS. |
 
 ## Cambiar de proveedor
@@ -64,6 +64,8 @@ Elige un identificador de modelo disponible en tu proveedor. Para otro formato, 
 
 Se limita la salida con `max_completion_tokens` para Groq/OpenAI y `max_tokens` para los demás; verifica su compatibilidad. Se envía `store: false` únicamente a OpenAI, que **no equivale a retención cero** en sus sistemas. No se envía ese parámetro a Groq.
 
+En GPT-OSS 20B/120B de Groq se configura `reasoning_effort=low` y `include_reasoning=false`. Así se reserva un presupuesto adecuado y la interfaz recibe únicamente la respuesta final.
+
 ## Cómo funciona el RAG
 
 ```text
@@ -72,7 +74,7 @@ Chat → aceptación del aviso → servidor → filtrado de mensajes
      → API de IA → respuesta con fuentes → chat
 ```
 
-La búsqueda es **léxica**, con normalización de tildes, equivalencias sencillas y puntuación por relevancia. No usa embeddings ni entrena el modelo. Recupera hasta cuatro fragmentos variables; para preguntas sobre el catálogo incluye todos los servicios. Sin coincidencias suficientes utiliza todo el catálogo, que actualmente es pequeño.
+La búsqueda es **léxica**, con normalización de tildes, equivalencias sencillas y puntuación por relevancia. No usa embeddings ni entrena el modelo. Selecciona hasta cuatro fragmentos variables y añade los servicios componentes cuando recupera paquetes como completo o premium, conservando sus exclusiones. Para preguntas sobre el catálogo incluye todos los servicios. Sin coincidencias suficientes utiliza todo el catálogo, que actualmente es pequeño.
 
 Las reglas, el estado DEMO, condiciones, reservas, servicios no ofrecidos, criterios de recomendación, política, capacidades y registro de fuentes se incluyen siempre. Se añade el aviso final a cada respuesta y se muestran los IDs citados que estaban permitidos en la recuperación. Esto no demuestra que todas las afirmaciones sean correctas: deben evaluarse.
 
@@ -143,6 +145,7 @@ Sesiones y límites son de una instancia y se pierden al reiniciar. Para varias 
 | Falta la clave API | Completa `AI_API_KEY` en `.env` y reinicia. |
 | La API rechazó la clave (401) | Genera una clave válida de Groq, pégala en `.env` y reinicia. La clave anterior puede estar revocada o ser incorrecta. |
 | La API rechazó el acceso (403) | Revisa permisos del proyecto, clave y modelo en GroqCloud. |
+| Modelo no disponible (404) | Usa `AI_MODEL=openai/gpt-oss-20b` u otro ID disponible para tu cuenta; reinicia el servidor. |
 | Error de certificado HTTPS | Actualiza Node.js y reinicia con `npm start`, que usa los certificados del sistema. No desactives TLS. |
 | Cuota o límite de API | Revisa saldo y cuotas en el panel del proveedor. |
 | Lee y acepta el aviso | Lee la versión actual y vuelve a marcar la casilla. |

@@ -30,6 +30,9 @@ test('RAG recupera servicios, sinónimos, horarios y promociones con restriccion
   assert.equal(retrieve(knowledge.chunks, '¿Qué tipos de servicios ofrecen?')
     .filter(c => c.title === 'SERVICIOS Y PRECIOS DE EJEMPLO').length, 6);
   assert.equal(retrieve(knowledge.chunks, 'zxqv').length, knowledge.chunks.length);
+  const complete = retrieve(knowledge.chunks, '¿Qué incluye el lavado completo?');
+  assert(complete.some(c => c.text.includes('No incluye limpieza profunda de tapicería')));
+  assert(complete.some(c => /^- Lavado exterior:/m.test(c.text)));
   assert(retrieve(knowledge.chunks, '¿Y cuánto tarda?', 'Quiero tapicería')
     .some(c => c.text.includes('Limpieza de tapicería')));
 });
@@ -92,21 +95,23 @@ test('adaptador envía parámetros compatibles y traduce errores sin exponer cue
   assert.equal(result, 'Hola de la API');
   assert.equal(captured.body.store, false);
   assert.equal(captured.body.messages[0].role, 'system');
-  assert.equal(captured.body.max_completion_tokens, 700);
+  assert.equal(captured.body.max_completion_tokens, 1200);
   assert.equal(captured.init.redirect, 'error');
   const groq = readConfig({ AI_API_KEY: 'clave-groq-ficticia' });
   assert.equal(groq.providerHost, 'api.groq.com');
   assert.equal(groq.providerName, 'Groq');
   await queryProvider('reglas', [{ role: 'user', content: 'Hola' }], groq, async (_, init) => {
     const body = JSON.parse(init.body);
-    assert.equal(body.model, 'llama-3.3-70b-versatile');
-    assert.equal(body.max_completion_tokens, 700);
+    assert.equal(body.model, 'openai/gpt-oss-20b');
+    assert.equal(body.max_completion_tokens, 1200);
+    assert.equal(body.reasoning_effort, 'low');
+    assert.equal(body.include_reasoning, false);
     assert(!('store' in body));
     return Response.json({ choices: [{ message: { content: 'Hola de Groq' } }] });
   });
   const other = readConfig({ AI_API_KEY: 'ficticia', AI_URL: 'https://api.deepseek.com/chat/completions' });
   await queryProvider('reglas', [{ role: 'user', content: 'Hola' }], other, async (_, init) => {
-    assert.equal(JSON.parse(init.body).max_tokens, 700);
+    assert.equal(JSON.parse(init.body).max_tokens, 1200);
     assert(!('store' in JSON.parse(init.body)));
     return Response.json({ choices: [{ message: { content: 'Hola' } }] });
   });
@@ -115,6 +120,13 @@ test('adaptador envía parámetros compatibles y traduce errores sin exponer cue
       error => error.code === code && !error.message.includes('secreto'));
   }
   await assert.rejects(queryProvider('s', [], config, async () => Response.json({})), { code: 'EMPTY_RESPONSE' });
+  await assert.rejects(queryProvider('s', [], groq, async () => Response.json(
+    { error: { code: 'model_not_found', message: 'mensaje privado del proveedor' } }, { status: 404 }
+  )), error => error.code === 'MODEL_UNAVAILABLE' && error.message.includes('AI_MODEL')
+    && !error.message.includes('mensaje privado'));
+  await assert.rejects(queryProvider('s', [], groq, async () => Response.json(
+    { error: { code: 'model_decommissioned' } }, { status: 400 }
+  )), { code: 'MODEL_UNAVAILABLE' });
   await assert.rejects(queryProvider('s', [], config, async () => { throw new DOMException('timeout', 'TimeoutError'); }), { code: 'TIMEOUT' });
   const certificateError = new TypeError('fetch failed', { cause: { code: 'SELF_SIGNED_CERT_IN_CHAIN' } });
   await assert.rejects(queryProvider('s', [], config, async () => { throw certificateError; }),
