@@ -16,6 +16,7 @@ DISPONIBLE EN EL CÓDIGO
 - Ocultar ciertos patrones de correo, teléfono, documento, placa y contraseña antes del envío.
   El filtrado no detecta todos los datos personales ni garantiza anonimato.
 - Limitar solicitudes y concurrencia en una instancia del servidor.
+- Mostrar “Hablar con un asesor” cuando la consulta esté fuera de alcance, no tenga respaldo o solicite una persona. Esta opción solo lleva a la sección de contacto ficticio, sin transferencia real.
 
 CONDICIONES DE CONEXIÓN
 Si no está configurada AI_API_KEY, no se envían mensajes ni se simulan respuestas.

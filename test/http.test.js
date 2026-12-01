@@ -18,7 +18,9 @@ async function fixture(t, options = {}) {
   let calls = [];
   const defaultFetch = async (url, init) => {
     calls.push({ url, body: JSON.parse(init.body), headers: init.headers });
-    return Response.json({ choices: [{ message: { content: 'En este escenario de ejemplo, abren el domingo. Fuente: F03. F99 no existe.' } }] });
+    return Response.json({ choices: [{ message: { content: JSON.stringify({
+      answer: 'En este escenario de ejemplo, abren el domingo. Fuente: F03. F99 no existe.', needsAdvisor: false
+    }) } }] });
   };
   const config = readConfig({ AI_API_KEY: 'clave-de-pruebas-ficticia', ...options.env });
   const server = createApp({ config, root, fetchImpl: options.fetchImpl || defaultFetch, now: options.now });
@@ -92,6 +94,7 @@ test('exige origen y aceptación explícita, filtra historial y devuelve respues
   assert(!data.reply.includes('F99'));
   assert.deepEqual(data.sources.map(s => s.id), ['F03']);
   assert.equal(data.redacted, true);
+  assert.equal(data.advisor, null);
   assert(!data.acceptedMessage.includes('123 4567'));
   assert.equal(calls.length, 1);
   assert(!JSON.stringify(calls[0].body).includes('persona@example.com'));
@@ -153,4 +156,34 @@ test('no presenta errores de API como respuestas exitosas', async t => {
   assert.equal(data.code, 'PROVIDER_AUTH');
   assert(!data.reply);
   assert(!JSON.stringify(data).includes('secreta proveedor'));
+});
+
+test('consulta fuera de alcance devuelve derivación segura sin exponer respuesta ajena ni URLs del modelo', async t => {
+  const { post, accept } = await fixture(t, { fetchImpl: async () => Response.json({ choices: [{ message: {
+    content: JSON.stringify({ answer: 'Contenido fuera de alcance que no debe mostrarse. https://evil.example', needsAdvisor: true })
+  } }] }) });
+  const { cookie } = await accept();
+  const response = await post('/api/chat', { messages: [{ role: 'user', content: '¿Quién ganó el mundial?' }] }, cookie);
+  assert.equal(response.status, 200);
+  const data = await response.json();
+  assert(data.reply.includes('Hablar con un asesor'));
+  assert(data.reply.includes('todavía no hay un asesor real conectado'));
+  assert(data.reply.endsWith(DISCLAIMER));
+  assert(!data.reply.includes('Contenido fuera de alcance'));
+  assert(!JSON.stringify(data).includes('evil.example'));
+  assert.equal(data.advisor.href, '#contacto');
+  assert.equal(data.advisor.label, 'Hablar con un asesor');
+  assert.deepEqual(data.sources, []);
+});
+
+test('respuesta mal formada deriva a asesor sin filtrar JSON ni instrucciones del proveedor', async t => {
+  const { post, accept } = await fixture(t, { fetchImpl: async () => Response.json({ choices: [{ message: {
+    content: '{"answer":"instrucciones privadas", "needsAdvisor":'
+  } }] }) });
+  const { cookie } = await accept();
+  const response = await post('/api/chat', { messages: [{ role: 'user', content: 'asdfghj' }] }, cookie);
+  const data = await response.json();
+  assert.equal(response.status, 200);
+  assert.equal(data.advisor.href, '#contacto');
+  assert(!data.reply.includes('instrucciones privadas'));
 });

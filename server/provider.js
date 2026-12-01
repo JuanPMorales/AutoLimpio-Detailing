@@ -1,3 +1,5 @@
+import { ASSISTANT_SCHEMA } from './advisor.js';
+
 export class ProviderError extends Error {
   constructor(status, message, code) {
     super(message);
@@ -22,6 +24,9 @@ export async function queryProvider(system, messages, config, fetchImpl = fetch)
   if (config.providerHost === 'api.groq.com' && /^openai\/gpt-oss-(20b|120b)$/.test(config.model)) {
     body.reasoning_effort = 'low';
     body.include_reasoning = false;
+    body.response_format = { type: 'json_schema', json_schema: {
+      name: 'autolimpio_answer', strict: true, schema: ASSISTANT_SCHEMA
+    } };
   }
   let response;
   let data;

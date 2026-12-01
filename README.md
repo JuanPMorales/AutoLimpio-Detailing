@@ -94,6 +94,14 @@ Edita estos archivos en UTF-8:
 
 Conserva los encabezados del archivo 02. Si los renombras, adapta `server/rag.js`. Añadir un PDF a esa carpeta no basta: este cargador lee los cinco TXT conocidos. Puedes contrastar resultados con `CONTEXT_MODE=full`. `BUSINESS_NAME` sustituye la variable de la plantilla, pero no reescribe las menciones dentro de los documentos.
 
+## Consultas inválidas o sin respaldo
+
+El modelo clasifica cada consulta y devuelve una respuesta estructurada con `answer` y `needsAdvisor`. Cuando está fuera del ámbito del negocio, es incomprensible, no tiene información suficiente, requiere una acción no habilitada o pide una persona, el chat muestra **“Hablar con un asesor”**. El servidor reemplaza la respuesta por un aviso de derivación y no contesta sobre temas ajenos.
+
+La opción lleva a `#contacto` y cierra el panel para que se vea esa sección. **No conecta a una persona real**: los contactos actuales son ficticios. Saludos, agradecimientos, errores ortográficos entendibles y preguntas de seguimiento no se rechazan por sí solos. Si una pregunta adicional permite recomendar un lavado, la IA puede hacerla.
+
+GPT-OSS en Groq utiliza JSON Schema estricto para este contrato. Otros proveedores reciben el formato en las instrucciones; si no devuelven una respuesta válida, se muestra la opción de asesor como respaldo, sin exponer JSON al usuario. La clasificación semántica del modelo requiere evaluación y puede cometer errores.
+
 ## Estructura
 
 ```text
@@ -104,6 +112,7 @@ server/config.js                   Variables privadas del entorno
 server/context.js                  Carga de contextos y plantilla
 server/rag.js                      Fragmentación y recuperación local
 server/provider.js                 Llamada a la API
+server/advisor.js                  Contrato de respuesta y derivación a contacto
 server/privacy.js                  Validación, filtrado y aviso final
 ai/contextos/                      Información autorizada
 test/                              Pruebas sin claves reales

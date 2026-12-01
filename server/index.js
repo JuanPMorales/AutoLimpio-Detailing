@@ -7,6 +7,7 @@ import { readConfig } from './config.js';
 import { loadKnowledge, buildPrompt, publicSettings } from './context.js';
 import { prepareMessages, formatReply, redactPersonalData } from './privacy.js';
 import { queryProvider, ProviderError } from './provider.js';
+import { interpretAnswer } from './advisor.js';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const SESSION_MS = 60 * 60 * 1000;
@@ -110,10 +111,11 @@ export function createApp({ config = readConfig(), root = ROOT, fetchImpl = fetc
         activeRequests += 1;
         try {
           const text = await queryProvider(system, messages, config, fetchImpl);
+          const result = interpretAnswer(text);
           const permitted = new Set(sources.map(source => source.id));
-          const safeText = text.replace(/\bF\d{2}\b/g, id => permitted.has(id) ? id : '[fuente no verificada]');
+          const safeText = result.answer.replace(/\bF\d{2}\b/g, id => permitted.has(id) ? id : '[fuente no verificada]');
           const cited = sources.filter(source => new RegExp(`\\b${source.id}\\b`).test(safeText));
-          return send(res, 200, { reply: formatReply(safeText), sources: cited, acceptedMessage: messages.at(-1).content,
+          return send(res, 200, { reply: formatReply(safeText), sources: cited, advisor: result.advisor, acceptedMessage: messages.at(-1).content,
             redacted: data.messages.some(m => redactPersonalData(m.content.trim()) !== m.content.trim()) });
         } finally { session.busy = false; activeRequests -= 1; }
       }

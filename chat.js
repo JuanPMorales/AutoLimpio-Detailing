@@ -28,7 +28,7 @@
     status.classList.toggle('error', error);
   }
 
-  function addMessage(text, role, sources = []) {
+  function addMessage(text, role, sources = [], advisor = null) {
     const bubble = document.createElement('div');
     bubble.className = `chat-message ${role}`;
     const name = document.createElement('strong');
@@ -41,6 +41,19 @@
       references.className = 'chat-sources';
       references.textContent = `Fuentes citadas (demostración): ${sources.map(s => `${s.id} — ${s.name}`).join('; ')}.`;
       bubble.append(references);
+    }
+    if (advisor) {
+      const link = document.createElement('a');
+      link.className = 'chat-advisor-button';
+      link.href = '#contacto';
+      link.textContent = 'Hablar con un asesor';
+      link.addEventListener('click', () => {
+        document.querySelector('.chat-widget').open = false;
+      });
+      const note = document.createElement('p');
+      note.className = 'chat-advisor-note';
+      note.textContent = 'Contacto de demostración. No inicia una conversación con una persona real.';
+      bubble.append(link, note);
     }
     log.append(bubble);
     bubble.scrollIntoView({ block: 'nearest' });
@@ -114,7 +127,7 @@
         throw new Error('El asistente devolvió una respuesta inválida.');
       }
       content.textContent = result.acceptedMessage;
-      addMessage(result.reply, 'assistant', result.sources || []);
+      addMessage(result.reply, 'assistant', result.sources || [], result.advisor);
       history = [...history, { role: 'user', content: result.acceptedMessage },
         { role: 'assistant', content: result.reply.slice(0, 8000) }].slice(-10);
       field.value = '';

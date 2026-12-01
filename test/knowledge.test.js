@@ -8,6 +8,7 @@ import { loadKnowledge, buildPrompt, publicSettings } from '../server/context.js
 import { retrieve } from '../server/rag.js';
 import { prepareMessages, redactPersonalData, formatReply, DISCLAIMER } from '../server/privacy.js';
 import { queryProvider } from '../server/provider.js';
+import { interpretAnswer } from '../server/advisor.js';
 
 const config = readConfig({ AI_API_KEY: 'clave-ficticia-no-real',
   AI_URL: 'https://api.openai.com/v1/chat/completions', AI_MODEL: 'gpt-4.1-mini', AI_PROVIDER_NAME: 'OpenAI' });
@@ -106,6 +107,9 @@ test('adaptador envía parámetros compatibles y traduce errores sin exponer cue
     assert.equal(body.max_completion_tokens, 1200);
     assert.equal(body.reasoning_effort, 'low');
     assert.equal(body.include_reasoning, false);
+    assert.equal(body.response_format.type, 'json_schema');
+    assert.equal(body.response_format.json_schema.strict, true);
+    assert.deepEqual(body.response_format.json_schema.schema.required, ['answer', 'needsAdvisor']);
     assert(!('store' in body));
     return Response.json({ choices: [{ message: { content: 'Hola de Groq' } }] });
   });
@@ -132,4 +136,15 @@ test('adaptador envía parámetros compatibles y traduce errores sin exponer cue
   await assert.rejects(queryProvider('s', [], config, async () => { throw certificateError; }),
     error => error.code === 'TLS_CERTIFICATE' && error.message.includes('npm start'));
   await assert.rejects(queryProvider('s', [], readConfig({})), { code: 'NOT_CONFIGURED' });
+});
+
+test('interpretación de asesor conserva respuestas válidas y rechaza formatos incompletos', () => {
+  const valid = interpretAnswer(JSON.stringify({ answer: 'El lavado exterior incluye rines.', needsAdvisor: false }));
+  assert.equal(valid.answer, 'El lavado exterior incluye rines.');
+  assert.equal(valid.advisor, null);
+  for (const value of ['null', '{}', '{"answer":"hola","needsAdvisor":"false"}', 'Texto sin el contrato JSON']) {
+    const invalid = interpretAnswer(value);
+    assert.equal(invalid.advisor.href, '#contacto');
+    assert(invalid.answer.includes('Hablar con un asesor'));
+  }
 });

@@ -228,6 +228,9 @@ h1, h2, h3, p, figure { margin: 0; }
 .chat-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 8px 18px; font-size: 12px; }
 .chat-actions button { padding: 5px 0; border: 0; color: #2459b8; background: transparent; font: inherit; text-decoration: underline; }
 .chat-actions a { text-decoration: underline; color: #526176; }
+.chat-advisor-button { display: inline-block; margin-top: 12px; padding: 9px 12px; background: #2464ef; color: #fff; border-radius: 5px; font-size: 13px; font-weight: 600; }
+.chat-advisor-button:hover { background: #174dc4; }
+.chat-message .chat-advisor-note { margin-top: 8px; color: #596779; font-size: 11px; }
 @media (prefers-reduced-motion: reduce) { .chat-body[role="log"] { scroll-behavior: auto; } }
 
 
