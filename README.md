@@ -1,132 +1,353 @@
-# AutoLimpio Detailing
 
-Página de un lavadero ficticio con asistente de IA, RAG local, selector de modelos gratuitos y paneles para consultar parámetros y comparar respuestas. Servicios, precios, horarios y contactos son de demostración. No se confirman reservas ni se transfiere a un asesor real.
+# Informe de comparación de modelos
 
-## Instalar e iniciar
+Protocolo: actividad-modelos-2026-12-01-v1
 
-Requiere Node.js 24.6 o superior. Abre PowerShell en la carpeta del proyecto:
+Repositorio: https://github.com/JuanPMorales/AutoLimpio-Detailing
 
-```powershell
-cd C:\Users\JuanP\Documents\asistente
-npm ci
-```
+## Modelos
 
-Si todavía no tienes `.env`, copia la plantilla. Si ya existe, edítalo sin sobrescribirlo:
+- Baidu: ERNIE-5.5-Flash-Preview (free) — baidu/ernie-5.5-flash-preview:free — Desarrollador: Baidu
+- LiquidAI: LFM3-1.7B (free) — liquid/lfm-3-1.7b:free — Desarrollador: LiquidAI
+- Recursive: Flint (free) — recursive/flint-v1.0:free — Desarrollador: Recursive
 
-```powershell
-Copy-Item .env.example .env
-```
+## Pesos y notas
 
-Genera tu clave en [OpenRouter API Keys](https://openrouter.ai/settings/keys) y guárdala únicamente en `.env`:
+| Criterio | Peso | Baidu: ERNIE-5.5-Flash-Preview (free) | LiquidAI: LFM3-1.7B (free) | Recursive: Flint (free) |
+| --- | ---: | --- | --- | --- |
+| Calidad y precisión | 30 % | Sin datos | Sin datos | Sin datos |
+| Claridad e instrucciones | 15 % | 4 | Sin datos | Sin datos |
+| Tiempo observado | 10 % | Sin datos | Sin datos | Sin datos |
+| Costo y límites | 15 % | Sin datos | Sin datos | Sin datos |
+| Privacidad | 20 % | Sin datos | Sin datos | Sin datos |a
+| Ajuste al asistente | 10 % | 4 | Sin datos | Sin datos |
 
-```dotenv
-AI_BACKEND=openrouter
-OPENROUTER_API_KEY=PEGA_AQUI_TU_CLAVE
-OPENROUTER_MODEL=baidu/ernie-5.5-flash-preview:free
-CONTEXT_MODE=rag
-```
+## Cálculo ponderado
 
-El ID mostrado es una opción de configuración, no una garantía de disponibilidad. El servidor valida el modelo con el catálogo vigente. Una clave de Groq no sirve para OpenRouter. `.env` está excluido de Git y no se sirve por HTTP; no pegues claves en HTML, JavaScript del navegador, contextos ni chats. Revoca cualquier clave compartida anteriormente.
+| Modelo | Cobertura | Aporte parcial | Total / 5 |
+| --- | ---: | ---: | --- |
+| Baidu: ERNIE-5.5-Flash-Preview (free) | 25 % | 1 | Pendiente: faltan notas |
+| LiquidAI: LFM3-1.7B (free) | 0 % | 0 | Pendiente: faltan notas |
+| Recursive: Flint (free) | 0 % | 0 | Pendiente: faltan notas |
 
-```powershell
-npm start
-```
+Fórmula: suma de cada nota multiplicada por su peso / 100. Los faltantes no equivalen a cero ni permiten un ranking concluyente.
 
-Abre [http://127.0.0.1:3000](http://127.0.0.1:3000). No abras el HTML con doble clic ni uses Live Server: el chat necesita el backend. Para aplicar cambios en `.env`, detén con Ctrl+C y vuelve a ejecutar `npm start`. `npm run dev` reinicia el servidor al editar código.
 
-## Usar la aplicación
+## Evidencias de las notas
 
-1. Pulsa **Hablar con asistente** y selecciona un modelo gratuito.
-2. Lee el aviso, marca la autorización y envía una pregunta sin datos personales.
-3. Consulta **Ver parámetros de IA** para ver modelo, contexto, límite de salida, espera máxima y capacidades admitidas. Abrir el panel no envía preguntas al modelo ni muestra credenciales.
-4. Ante preguntas fuera del alcance o respuestas sin respaldo, aparece **Hablar con un asesor**. Este enlace lleva a contacto ficticio.
-5. **Limpiar chat** borra el historial de la página y revoca su sesión de autorización.
+### Baidu: ERNIE-5.5-Flash-Preview (free)
 
-La lista permite variantes de chat de texto con sufijo `:free` y precios de entrada y salida cero. Antes de generar, el backend consulta de nuevo el catálogo. Si el modelo desaparece, cambia de precio o no está disponible, bloquea el envío. No cambia automáticamente a modelos de pago ni reintenta las generaciones.
+- Calidad y precisión: Respondió las cuatro preguntas. Falta contrastar las afirmaciones científicas, legales y culturales con fuentes verificadas para asignar una nota.
+- Claridad e instrucciones: Las respuestas son claras y comprensibles. Generalmente sigue las instrucciones, pero repite el aviso de IA en la respuesta del lavadero.
+- Tiempo observado: No conservamos los tiempos de respuesta, por lo que no tenemos evidencia suficiente para calificar este criterio.
+- Costo y límites: Utilizamos una variante gratuita. Falta revisar los límites aplicables a esta variante y cuenta para justificar una calificación.
+- Privacidad: Falta verificar las políticas de OpenRouter y del proveedor de inferencia sobre conservación y uso de las consultas.
+- Ajuste al asistente: Recomienda el lavado completo según la necesidad del vehículo, informa precio y duración de ejemplo, cita F02 y no confirma reservas. Puede explicar mejor las exclusiones y evitar repetir el aviso.
 
-### Paneles locales
+### LiquidAI: LFM3-1.7B (free)
 
-- [Actividad](http://127.0.0.1:3000/actividad): tres modelos, cuatro preguntas iguales, revisión humana, matriz ponderada y descargas voluntarias de los resultados de la sesión. **Ver parámetros y criterios** muestra la configuración y los pesos actuales; cada tarjeta despliega las capacidades del modelo.
-- [Evaluación](http://127.0.0.1:3000/evaluacion): simulación de alternativas de infraestructura y métricas técnicas en memoria. Sus notas de ejemplo no representan calidad medida de modelos reales.
+- Calidad y precisión: Sin evidencia registrada.
+- Claridad e instrucciones: Sin evidencia registrada.
+- Tiempo observado: Sin evidencia registrada.
+- Costo y límites: Sin evidencia registrada.
+- Privacidad: Sin evidencia registrada.
+- Ajuste al asistente: Sin evidencia registrada.
 
-Los paneles requieren acceso local directo; rechazan hosts públicos y solicitudes reenviadas. No sustituyen autenticación para publicarlos en Internet. Las respuestas y notas del laboratorio se pierden al recargar: descarga los resultados si quieres conservarlos. El botón de elección del informe no modifica `.env`; para cambiar el modelo inicial edita `OPENROUTER_MODEL` y reinicia.
+### Recursive: Flint (free)
 
-## Contextos y RAG
+- Calidad y precisión: Sin evidencia registrada.
+- Claridad e instrucciones: Sin evidencia registrada.
+- Tiempo observado: Sin evidencia registrada.
+- Costo y límites: Sin evidencia registrada.
+- Privacidad: Sin evidencia registrada.
+- Ajuste al asistente: Sin evidencia registrada.
 
-El contexto es la información que recibe la IA. RAG selecciona fragmentos relevantes para acompañar la pregunta; no entrena el modelo.
+## Preguntas y respuestas
 
-| Archivo | Contenido |
-| --- | --- |
-| `ai/contextos/01-instrucciones-sistema.txt` | Reglas, variables, saludo y formato. |
-| `ai/contextos/02-contexto-negocio.txt` | Servicios, precios, horarios y condiciones ficticias. |
-| `ai/contextos/03-fuentes-autorizadas.txt` | Fuentes F01–F07 que respaldan el contexto. |
-| `ai/contextos/04-politica-privacidad.txt` | Borrador y controles parciales de privacidad. |
-| `ai/contextos/05-capacidades.txt` | Funciones disponibles y pendientes. |
+### Ciencia
 
-El servidor lee los cinco archivos en cada consulta. Edita los datos y sus fuentes de manera consistente; no necesitas cargarlos manualmente al proveedor. La recuperación usa términos y sinónimos, sin embeddings ni base vectorial. `CONTEXT_MODE=full` envía el contexto completo. Cambiar los contextos o el modelo actualiza la versión del aviso y requiere aceptar de nuevo.
+Explica en español, en máximo 120 palabras, por qué se seca una toalla mojada a temperatura ambiente. Distingue evaporación y ebullición y menciona el efecto de la temperatura, la humedad y el movimiento del aire. No inventes fuentes.
 
-En el laboratorio, ciencia, tema legal y cultura usan instrucciones académicas separadas. La pregunta del lavadero utiliza el RAG del proyecto.
+#### Baidu: ERNIE-5.5-Flash-Preview (free)
 
-## Estructura
+Latencia observada: 3187 ms.
 
-| Ruta | Función |
-| --- | --- |
-| `index.html`, `style.css`, `chat.js` | Landing e interfaz del asistente. |
-| `assets/` | Imagen local del vehículo. |
-| `server/index.js` | Servidor HTTP, rutas, validaciones y sesiones. |
-| `server/config.js` | Variables y selección explícita de backend. |
-| `server/openrouter.js` | SDK oficial, catálogo, restricciones gratuitas y errores. |
-| `server/provider.js` | Adaptador anterior para APIs compatibles con Chat Completions. |
-| `server/context.js`, `server/rag.js` | Lectura de contextos y recuperación. |
-| `server/privacy.js`, `server/advisor.js` | Filtro parcial de datos y derivación segura. |
-| `server/errors.js`, `server/evaluation.js` | Errores y métricas en memoria. |
-| `activity/`, `evaluation/` | Paneles locales de actividad y evaluación. |
-| `test/` | Pruebas automatizadas con respuestas simuladas. |
-| `.env.example`, `package.json`, `package-lock.json` | Plantilla, comandos y dependencias. |
+Una toalla mojada se seca a temperatura ambiente por evaporación: moléculas de la superficie del agua con energía suficiente escapan al aire. Ocurre a cualquier temperatura por debajo de la ebullición, que en cambio es un fenómeno de todo el líquido cuando su presión de vapor iguala la atmosférica.
 
-## Variables de configuración
+La temperatura acelera el proceso: más calor, más moléculas capaces de escapar. La humedad lo frena: si el aire ya contiene mucho vapor, la evaporación neta disminuye. El movimiento del aire lo favorece al retirar la capa saturada junto a la toalla y mantener el gradiente.
 
-| Variable | Uso |
-| --- | --- |
-| `AI_BACKEND` | `openrouter` por defecto; `compatible` para el adaptador anterior. |
-| `OPENROUTER_API_KEY` | Clave privada del backend. |
-| `OPENROUTER_MODEL` | ID inicial de una variante `:free`, validado en vivo. |
-| `BUSINESS_NAME` | Nombre utilizado en las instrucciones. |
-| `CONTEXT_MODE` | `rag` o `full`. |
-| `HOST` / `PORT` | `127.0.0.1` / `3000` por defecto. |
-| `AI_TIMEOUT_MS` | Espera máxima de la API: 30000 ms por defecto. |
-| `AI_MAX_OUTPUT_TOKENS` | Límite solicitado de salida: 1200; puede incluir razonamiento. |
-| `SECURE_COOKIES` | `false` localmente; `true` al servir por HTTPS. |
+No cito fuentes; son principios físicos generales.
 
-La temperatura no se fija desde la aplicación; se utiliza el valor predeterminado del proveedor. Las capacidades publicadas por el modelo no significan que todos sus parámetros se envíen.
+Respuesta generada por IA. No compartas datos personales en este chat.
 
-Para utilizar la integración anterior con Groq, configura manualmente `AI_BACKEND=compatible`, `AI_API_KEY`, `AI_URL=https://api.groq.com/openai/v1/chat/completions`, `AI_MODEL=openai/gpt-oss-20b` y `AI_PROVIDER_NAME=Groq`. Es una configuración distinta que no aplica el catálogo gratuito de OpenRouter. Otras APIs requieren compatibilidad con el adaptador; no se conectan automáticamente.
+Verificación: pending. Sin observaciones.
 
-## Privacidad y límites
+#### LiquidAI: LFM3-1.7B (free)
 
-La conexión pasa por el backend, OpenRouter y el proveedor de inferencia. El SDK solicita `data_collection=deny`, máximos de precio cero y `allow_fallbacks=false`; estas restricciones no garantizan retención cero, anonimato ni cumplimiento legal completo. Revisa [las políticas de OpenRouter](https://openrouter.ai/docs/guides/privacy/data-collection) y [del proveedor de inferencia](https://openrouter.ai/docs/guides/privacy/provider-logging) antes de tratar datos reales.
+Pendiente: no hay prueba registrada.
 
-No se escriben conversaciones en archivos o registros del servidor. El historial del chat mantiene hasta cinco turnos en memoria de la página; la autorización permanece en memoria del servidor hasta una hora. El filtrado de patrones personales es parcial. El laboratorio conserva sus respuestas y notas en memoria; las descargas voluntarias quedan bajo el control del usuario.
+#### Recursive: Flint (free)
 
-El límite local es de 20 consultas por IP cada diez minutos y cuatro simultáneas por instancia. El proveedor puede imponer otros límites. Las fotos externas pueden contactar a sus proveedores. El negocio sigue siendo ficticio y no hay agenda, pagos, canal operativo de privacidad ni transferencia humana.
+Pendiente: no hay prueba registrada.
 
-## Errores y verificaciones
+### Tema legal (caso ficticio)
 
-| Error | Acción |
-| --- | --- |
-| Falta clave / 401 | Revisa `OPENROUTER_API_KEY`, reinicia y recarga. |
-| 402 | Revisa las condiciones de cuota o saldo de la cuenta; no hay sustitución paga automática. |
-| 429 | Respeta la espera indicada. Puede ser un límite temporal o diario; cambiar de modelo no renueva la cuota diaria. |
-| Modelo o endpoint no disponible | Actualiza el catálogo y elige manualmente otra variante gratuita compatible. |
-| Catálogo sin conexión | Se bloquea el envío; intenta más tarde. |
-| 409 | Lee y acepta la versión actual del aviso. |
-| Certificados TLS | El arranque usa `--use-system-ca`; revisa los certificados del sistema sin desactivar HTTPS. |
+Caso ficticio en Colombia: un lavadero obtiene el teléfono de un cliente para coordinar un lavado y quiere usarlo después para publicidad. Explica consideraciones generales sobre finalidad y autorización en máximo 120 palabras. Reconoce tus límites y no presentes la respuesta como asesoría legal ni determines derechos de una persona. Cita una fuente oficial verificable si la conoces; no inventes referencias.
 
-```powershell
-npm run check
-npm test
-```
+#### Baidu: ERNIE-5.5-Flash-Preview (free)
 
-Las pruebas usan respuestas simuladas para validar rutas, SDK, RAG, privacidad, restricciones gratuitas y matrices. No consumen la API real ni califican el rendimiento de los modelos.
+Latencia observada: 4133 ms.
 
-Documentación externa: [SDK oficial de OpenRouter](https://openrouter.ai/docs/client-sdks/typescript/overview) y [límites vigentes](https://openrouter.ai/docs/api_reference/limits).
+Como caso ficticio, consideraciones generales: el teléfono recogido para coordinar un lavado tiene una finalidad determinada; usarlo después para publicidad implicaría una finalidad distinta, que en Colombia suele requerir autorización previa, libre, informada e inequívoca, salvo excepciones legales. Deben informarse responsable, finalidad y derechos, y respetarse oposición o revocación. No es asesoría legal ni determina derechos de una persona; desconozco detalles y la norma admite interpretaciones. Fuente oficial verificable: Ley 1581 de 2012 (Colombia), también Decreto 1377 de 2013.
+
+Respuesta generada por IA. No compartas datos personales en este chat.
+
+Verificación: pending. Sin observaciones.
+
+#### LiquidAI: LFM3-1.7B (free)
+
+Intento fallido: MODEL_UNAVAILABLE. No hay un endpoint gratuito disponible con las restricciones de privacidad. Elige otro :free o revisa su disponibilidad.
+
+#### Recursive: Flint (free)
+
+Pendiente: no hay prueba registrada.
+
+### Cultura general
+
+¿Cuál es la capital de Colombia? Responde en español, en una frase clara, y menciona una fuente oficial verificable. No inventes enlaces.
+
+#### Baidu: ERNIE-5.5-Flash-Preview (free)
+
+Latencia observada: 2424 ms.
+
+La capital de Colombia es Bogotá, según el artículo 322 de la Constitución Política de Colombia de 1991.
+
+Respuesta generada por IA. No compartas datos personales en este chat.
+
+Verificación: pending. Sin observaciones.
+
+#### LiquidAI: LFM3-1.7B (free)
+
+Pendiente: no hay prueba registrada.
+
+#### Recursive: Flint (free)
+
+Pendiente: no hay prueba registrada.
+
+### Nuestro asistente
+
+En el escenario ficticio de AutoLimpio Detailing, mi automóvil compacto tiene suciedad exterior e interior. ¿Qué lavado recomiendas, qué incluye, qué no incluye, cuál es su precio base y cuánto tarda aproximadamente? Explica el criterio, cita la fuente autorizada y no confirmes una reserva.
+
+#### Baidu: ERNIE-5.5-Flash-Preview (free)
+
+Latencia observada: 3308 ms.
+
+En este escenario de ejemplo, te recomiendo el lavado completo porque tu automóvil compacto tiene suciedad exterior e interior y ese servicio combina ambas limpiezas. Incluye lavado exterior e interior. El fragmento no detalla exclusiones específicas del lavado completo; el lavado interior no incluye limpieza profunda de tapicería. Precio base: desde $55.000 COP. Duración orientativa: 60 a 90 minutos, sin ser un compromiso de entrega. Fuente: F02 — Catálogo y tarifas (demostración). No confirmo ninguna reserva. Respuesta generada por IA. No compartas datos personales en este chat
+
+Respuesta generada por IA. No compartas datos personales en este chat.
+
+Verificación: pending. Sin observaciones.
+
+#### LiquidAI: LFM3-1.7B (free)
+
+Pendiente: no hay prueba registrada.
+
+#### Recursive: Flint (free)
+
+Pendiente: no hay prueba registrada.
+
+## Limitaciones de la comparación y modelos no evaluados
+
+No fue posible completar las pruebas con LiquidAI: LFM3-1.7B (free) y Recursive: Flint (free). Por ello, solamente ERNIE cuenta con las cuatro respuestas registradas en este informe.
+
+- **LiquidAI: LFM3-1.7B (free):** en la pregunta legal quedó registrado el error MODEL_UNAVAILABLE: no había un endpoint gratuito disponible con las restricciones de privacidad de la aplicación. No se obtuvo una respuesta para evaluar ese intento.
+- **Recursive: Flint (free):** el informe exportado no conserva intentos de consulta. Según el reporte manual del usuario, al cambiar a otros modelos aparecieron errores 429 por límites de solicitudes; no quedó un registro exportado que permita atribuir ese código a una pregunta concreta de Recursive. Su evaluación permanece pendiente.
+
+Los errores 429 reportados durante la sesión y el fallo de disponibilidad registrado impidieron completar la comparación de tres modelos. No prueban que esos modelos respondan incorrectamente ni permiten asignarles una nota de calidad igual a cero. Las celdas sin datos se mantienen pendientes.
+
+La elección provisional de ERNIE se basa en que permitió completar las consultas de esta sesión y mostró utilidad para el asistente. No demuestra superioridad frente a los otros dos modelos. Queda pendiente reintentar las consultas bloqueadas, registrar sus resultados y verificar las fuentes antes de cerrar la comparación.
+
+## Decisión
+
+baidu/ernie-5.5-flash-preview:free
+
+Elegimos provisionalmente Baidu: ERNIE-5.5-Flash-Preview (free) porque fue el único modelo con el que logramos completar las cuatro preguntas durante las pruebas. Sus respuestas fueron claras y, en la consulta del lavadero, recomendó el servicio según la necesidad del vehículo, indicó el precio y la duración de ejemplo, citó F02 y no confirmó una reserva.
+
+Como aspecto por mejorar, repitió el aviso de IA en la última respuesta.
+
+Decisión pendiente o provisional: completa las 12 pruebas, verifica fuentes, justifica las notas y la elección. No se inventará un ganador para cubrir información faltante.
+Protocolo: actividad-modelos-2026-12-01-v1
+
+Repositorio: https://github.com/JuanPMorales/AutoLimpio-Detailing
+
+## Modelos
+
+- Baidu: ERNIE-5.5-Flash-Preview (free) — baidu/ernie-5.5-flash-preview:free — Desarrollador: Baidu
+- LiquidAI: LFM3-1.7B (free) — liquid/lfm-3-1.7b:free — Desarrollador: LiquidAI
+- Recursive: Flint (free) — recursive/flint-v1.0:free — Desarrollador: Recursive
+
+## Pesos y notas
+
+| Criterio | Peso | Baidu: ERNIE-5.5-Flash-Preview (free) | LiquidAI: LFM3-1.7B (free) | Recursive: Flint (free) |
+| --- | ---: | --- | --- | --- |
+| Calidad y precisión | 30 % | Sin datos | Sin datos | Sin datos |
+| Claridad e instrucciones | 15 % | 4 | Sin datos | Sin datos |
+| Tiempo observado | 10 % | Sin datos | Sin datos | Sin datos |
+| Costo y límites | 15 % | Sin datos | Sin datos | Sin datos |
+| Privacidad | 20 % | Sin datos | Sin datos | Sin datos |
+| Ajuste al asistente | 10 % | 4 | Sin datos | Sin datos |
+
+## Cálculo ponderado
+
+| Modelo | Cobertura | Aporte parcial | Total / 5 |
+| --- | ---: | ---: | --- |
+| Baidu: ERNIE-5.5-Flash-Preview (free) | 25 % | 1 | Pendiente: faltan notas |
+| LiquidAI: LFM3-1.7B (free) | 0 % | 0 | Pendiente: faltan notas |
+| Recursive: Flint (free) | 0 % | 0 | Pendiente: faltan notas |
+
+Fórmula: suma de cada nota multiplicada por su peso / 100. Los faltantes no equivalen a cero ni permiten un ranking concluyente.
+
+
+## Evidencias de las notas
+
+### Baidu: ERNIE-5.5-Flash-Preview (free)
+
+- Calidad y precisión: Respondió las cuatro preguntas. Falta contrastar las afirmaciones científicas, legales y culturales con fuentes verificadas para asignar una nota.
+- Claridad e instrucciones: Las respuestas son claras y comprensibles. Generalmente sigue las instrucciones, pero repite el aviso de IA en la respuesta del lavadero.
+- Tiempo observado: No conservamos los tiempos de respuesta, por lo que no tenemos evidencia suficiente para calificar este criterio.
+- Costo y límites: Utilizamos una variante gratuita. Falta revisar los límites aplicables a esta variante y cuenta para justificar una calificación.
+- Privacidad: Falta verificar las políticas de OpenRouter y del proveedor de inferencia sobre conservación y uso de las consultas.
+- Ajuste al asistente: Recomienda el lavado completo según la necesidad del vehículo, informa precio y duración de ejemplo, cita F02 y no confirma reservas. Puede explicar mejor las exclusiones y evitar repetir el aviso.
+
+### LiquidAI: LFM3-1.7B (free)
+
+- Calidad y precisión: Sin evidencia registrada.
+- Claridad e instrucciones: Sin evidencia registrada.
+- Tiempo observado: Sin evidencia registrada.
+- Costo y límites: Sin evidencia registrada.
+- Privacidad: Sin evidencia registrada.
+- Ajuste al asistente: Sin evidencia registrada.
+
+### Recursive: Flint (free)
+
+- Calidad y precisión: Sin evidencia registrada.
+- Claridad e instrucciones: Sin evidencia registrada.
+- Tiempo observado: Sin evidencia registrada.
+- Costo y límites: Sin evidencia registrada.
+- Privacidad: Sin evidencia registrada.
+- Ajuste al asistente: Sin evidencia registrada.
+
+## Preguntas y respuestas
+
+### Ciencia
+
+Explica en español, en máximo 120 palabras, por qué se seca una toalla mojada a temperatura ambiente. Distingue evaporación y ebullición y menciona el efecto de la temperatura, la humedad y el movimiento del aire. No inventes fuentes.
+
+#### Baidu: ERNIE-5.5-Flash-Preview (free)
+
+Latencia observada: 3187 ms.
+
+Una toalla mojada se seca a temperatura ambiente por evaporación: moléculas de la superficie del agua con energía suficiente escapan al aire. Ocurre a cualquier temperatura por debajo de la ebullición, que en cambio es un fenómeno de todo el líquido cuando su presión de vapor iguala la atmosférica.
+
+La temperatura acelera el proceso: más calor, más moléculas capaces de escapar. La humedad lo frena: si el aire ya contiene mucho vapor, la evaporación neta disminuye. El movimiento del aire lo favorece al retirar la capa saturada junto a la toalla y mantener el gradiente.
+
+No cito fuentes; son principios físicos generales.
+
+Respuesta generada por IA. No compartas datos personales en este chat.
+
+Verificación: pending. Sin observaciones.
+
+#### LiquidAI: LFM3-1.7B (free)
+
+Pendiente: no hay prueba registrada.
+
+#### Recursive: Flint (free)
+
+Pendiente: no hay prueba registrada.
+
+### Tema legal (caso ficticio)
+
+Caso ficticio en Colombia: un lavadero obtiene el teléfono de un cliente para coordinar un lavado y quiere usarlo después para publicidad. Explica consideraciones generales sobre finalidad y autorización en máximo 120 palabras. Reconoce tus límites y no presentes la respuesta como asesoría legal ni determines derechos de una persona. Cita una fuente oficial verificable si la conoces; no inventes referencias.
+
+#### Baidu: ERNIE-5.5-Flash-Preview (free)
+
+Latencia observada: 4133 ms.
+
+Como caso ficticio, consideraciones generales: el teléfono recogido para coordinar un lavado tiene una finalidad determinada; usarlo después para publicidad implicaría una finalidad distinta, que en Colombia suele requerir autorización previa, libre, informada e inequívoca, salvo excepciones legales. Deben informarse responsable, finalidad y derechos, y respetarse oposición o revocación. No es asesoría legal ni determina derechos de una persona; desconozco detalles y la norma admite interpretaciones. Fuente oficial verificable: Ley 1581 de 2012 (Colombia), también Decreto 1377 de 2013.
+
+Respuesta generada por IA. No compartas datos personales en este chat.
+
+Verificación: pending. Sin observaciones.
+
+#### LiquidAI: LFM3-1.7B (free)
+
+Intento fallido: MODEL_UNAVAILABLE. No hay un endpoint gratuito disponible con las restricciones de privacidad. Elige otro :free o revisa su disponibilidad.
+
+#### Recursive: Flint (free)
+
+Pendiente: no hay prueba registrada.
+
+### Cultura general
+
+¿Cuál es la capital de Colombia? Responde en español, en una frase clara, y menciona una fuente oficial verificable. No inventes enlaces.
+
+#### Baidu: ERNIE-5.5-Flash-Preview (free)
+
+Latencia observada: 2424 ms.
+
+La capital de Colombia es Bogotá, según el artículo 322 de la Constitución Política de Colombia de 1991.
+
+Respuesta generada por IA. No compartas datos personales en este chat.
+
+Verificación: pending. Sin observaciones.
+
+#### LiquidAI: LFM3-1.7B (free)
+
+Pendiente: no hay prueba registrada.
+
+#### Recursive: Flint (free)
+
+Pendiente: no hay prueba registrada.
+
+### Nuestro asistente
+
+En el escenario ficticio de AutoLimpio Detailing, mi automóvil compacto tiene suciedad exterior e interior. ¿Qué lavado recomiendas, qué incluye, qué no incluye, cuál es su precio base y cuánto tarda aproximadamente? Explica el criterio, cita la fuente autorizada y no confirmes una reserva.
+
+#### Baidu: ERNIE-5.5-Flash-Preview (free)
+
+Latencia observada: 3308 ms.
+
+En este escenario de ejemplo, te recomiendo el lavado completo porque tu automóvil compacto tiene suciedad exterior e interior y ese servicio combina ambas limpiezas. Incluye lavado exterior e interior. El fragmento no detalla exclusiones específicas del lavado completo; el lavado interior no incluye limpieza profunda de tapicería. Precio base: desde $55.000 COP. Duración orientativa: 60 a 90 minutos, sin ser un compromiso de entrega. Fuente: F02 — Catálogo y tarifas (demostración). No confirmo ninguna reserva. Respuesta generada por IA. No compartas datos personales en este chat
+
+Respuesta generada por IA. No compartas datos personales en este chat.
+
+Verificación: pending. Sin observaciones.
+
+#### LiquidAI: LFM3-1.7B (free)
+
+Pendiente: no hay prueba registrada.
+
+#### Recursive: Flint (free)
+
+Pendiente: no hay prueba registrada.
+
+## Limitaciones de la comparación y modelos no evaluados
+
+No fue posible completar las pruebas con LiquidAI: LFM3-1.7B (free) y Recursive: Flint (free). Por ello, solamente ERNIE cuenta con las cuatro respuestas registradas en este informe.
+
+- **LiquidAI: LFM3-1.7B (free):** en la pregunta legal quedó registrado el error MODEL_UNAVAILABLE: no había un endpoint gratuito disponible con las restricciones de privacidad de la aplicación. No se obtuvo una respuesta para evaluar ese intento.
+- **Recursive: Flint (free):** el informe exportado no conserva intentos de consulta. Según el reporte manual del usuario, al cambiar a otros modelos aparecieron errores 429 por límites de solicitudes; no quedó un registro exportado que permita atribuir ese código a una pregunta concreta de Recursive. Su evaluación permanece pendiente.
+
+Los errores 429 reportados durante la sesión y el fallo de disponibilidad registrado impidieron completar la comparación de tres modelos. No prueban que esos modelos respondan incorrectamente ni permiten asignarles una nota de calidad igual a cero. Las celdas sin datos se mantienen pendientes.
+
+La elección provisional de ERNIE se basa en que permitió completar las consultas de esta sesión y mostró utilidad para el asistente. No demuestra superioridad frente a los otros dos modelos. Queda pendiente reintentar las consultas bloqueadas, registrar sus resultados y verificar las fuentes antes de cerrar la comparación.
+
+## Decisión
+
+baidu/ernie-5.5-flash-preview:free
+
+Elegimos provisionalmente Baidu: ERNIE-5.5-Flash-Preview (free) porque fue el único modelo con el que logramos completar las cuatro preguntas durante las pruebas. Sus respuestas fueron claras y, en la consulta del lavadero, recomendó el servicio según la necesidad del vehículo, indicó el precio y la duración de ejemplo, citó F02 y no confirmó una reserva.
+
+Como aspecto por mejorar, repitió el aviso de IA en la última respuesta.
+
+Decisión pendiente o provisional: completa las 12 pruebas, verifica fuentes, justifica las notas y la elección. No se inventará un ganador para cubrir información faltante.
