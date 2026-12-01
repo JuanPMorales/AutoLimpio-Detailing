@@ -70,6 +70,9 @@ test('sin clave, informa configuración pendiente y no envía nada al proveedor'
   const { origin, post, accept, calls } = await fixture(t, { env: { AI_API_KEY: '' } });
   const settings = await (await fetch(origin + '/api/config')).json();
   assert.equal(settings.ready, false);
+  assert.equal(settings.parameters.maxOutputTokens, 1200);
+  assert.equal(settings.parameters.timeoutMs, 30000);
+  assert.deepEqual(Object.keys(settings.parameters).sort(), ['automaticFallback', 'contextFiles', 'contextMode', 'dataCollection', 'freeOnly', 'maxOutputTokens', 'temperature', 'timeoutMs'].sort());
   assert(!JSON.stringify(settings).includes('AI_API_KEY'));
   const { response } = await accept();
   assert.equal(response.status, 503);
@@ -264,6 +267,11 @@ test('actividad usa prompts canónicos, SDK y RAG sin confundir evidencia simula
   }
   const metadata = await (await fetch(origin + '/api/activity')).json();
   assert.equal(metadata.questions.length, 4); assert.equal(JSON.stringify(metadata).includes('clave-ficticia'), false);
+  assert.equal(metadata.parameters.freeOnly, true);
+  assert.equal(metadata.parameters.automaticFallback, false);
+  assert.equal(metadata.parameters.dataCollection, 'deny');
+  assert.equal(metadata.parameters.temperature, null);
+  assert.equal(requests.length, 0);
   assert.equal((await fetch(origin + '/api/config?model=google/paid')).status, 400);
   const settings = await (await fetch(origin + `/api/config?model=${encodeURIComponent(model)}`)).json();
   const accepted = await post('/api/consent', { accepted: true, version: settings.noticeVersion, model });

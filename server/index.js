@@ -4,7 +4,7 @@ import { resolve, dirname, extname, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { randomBytes } from 'node:crypto';
 import { readConfig } from './config.js';
-import { loadKnowledge, buildPrompt, publicSettings } from './context.js';
+import { loadKnowledge, buildPrompt, publicSettings, publicParameters } from './context.js';
 import { prepareMessages, formatReply, redactPersonalData } from './privacy.js';
 import { queryProvider, ProviderError } from './provider.js';
 import { interpretAnswer } from './advisor.js';
@@ -79,7 +79,7 @@ export function createApp({ config = readConfig(), root = ROOT, fetchImpl = fetc
       if (req.method === 'GET' && pathname === '/api/activity') {
         return send(res, 200, { protocolVersion, questions, criteria, preferredModels,
           provider: 'OpenRouter', configured: config.backend === 'openrouter' && config.configured,
-          backend: config.backend, repository: 'https://github.com/JuanPMorales/AutoLimpio-Detailing' });
+          backend: config.backend, parameters: publicParameters(config), repository: 'https://github.com/JuanPMorales/AutoLimpio-Detailing' });
       }
       if (req.method === 'GET' && pathname === '/api/config') {
         let activeConfig = config;

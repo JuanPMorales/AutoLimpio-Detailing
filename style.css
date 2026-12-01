@@ -235,6 +235,13 @@ h1, h2, h3, p, figure { margin: 0; }
 .chat-model-picker label { display: block; font-size: 13px; font-weight: 600; }
 .chat-model-picker select { width: 100%; margin-top: 6px; padding: 8px; border: 1px solid #bac8dd; border-radius: 4px; background: #fff; color: #183557; }
 .chat-model-picker .chat-disclaimer { padding: 8px 0 0; text-align: left; }
+.chat-parameter-tools { padding: 12px 18px 0; font-size: 12px; }
+.chat-parameter-tools button { border: 1px solid #bac8dd; border-radius: 5px; background: #f2f6ff; color: #2459b8; padding: 9px 12px; font: inherit; font-weight: 600; cursor: pointer; }
+.chat-parameter-tools button:focus-visible { outline: 2px solid #2459b8; outline-offset: 3px; }
+.chat-parameter-tools dl { margin: 12px 0; }
+.chat-parameter-tools dt { margin-top: 10px; font-weight: 700; }
+.chat-parameter-tools dd { margin: 3px 0 0; color: #526176; overflow-wrap: anywhere; }
+.chat-parameter-tools p { margin: 12px 0; line-height: 1.5; color: #526176; }
 @media (prefers-reduced-motion: reduce) { .chat-body[role="log"] { scroll-behavior: auto; } }
 
 

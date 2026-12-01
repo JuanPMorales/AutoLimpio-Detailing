@@ -63,11 +63,21 @@ export function buildPrompt(knowledge, messages, config) {
   return { system, sources: knowledge.sources.filter(s => availableIds.has(s.id)) };
 }
 
+export function publicParameters(config) {
+  // Lista explícita de valores públicos: nunca devolver config ni variables de entorno completas.
+  return { maxOutputTokens: config.maxOutputTokens, timeoutMs: config.timeoutMs,
+    contextMode: config.mode, contextFiles: 5, freeOnly: config.backend === 'openrouter',
+    automaticFallback: config.backend === 'openrouter' ? false : null,
+    dataCollection: config.backend === 'openrouter' ? 'deny' : null,
+    temperature: null };
+}
+
 export function publicSettings(knowledge, config) {
   return {
     ready: config.configured,
     backend: config.backend,
     model: config.model,
+    parameters: publicParameters(config),
     businessName: config.businessName,
     mode: config.mode,
     noticeVersion: knowledge.version,

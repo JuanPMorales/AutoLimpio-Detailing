@@ -77,3 +77,26 @@ test('matriz de seis criterios no transforma ausencia de evidencia en una nota c
   assert.equal(rows[1].total, 4);
   assert.throws(() => scoreMatrix([], { ...weights, calidad: 20 }), /100/);
 });
+
+test('429 distingue límite diario y saturación del proveedor, respeta espera y oculta detalles', async () => {
+  for (const scenario of [
+    { message: 'Rate limit exceeded: free-models-per-day', expected: /cuota diaria gratuita/, raw: '' },
+    { message: 'Provider returned error', raw: 'temporarily rate-limited upstream contenido-privado', expected: /proveedor que ejecuta este modelo/ },
+    { message: 'Rate limit exceeded contenido-privado', raw: '', expected: /no confirma que se agotó tu cuota diaria/ }
+  ]) {
+    let calls = 0;
+    const gateway = createOpenRouterGateway(readConfig({ OPENROUTER_API_KEY: 'clave-ficticia' }), async (input, init) => {
+      const req = input instanceof Request ? input : new Request(input, init);
+      if (req.method === 'GET') return Response.json({ data: [freeModel] });
+      calls++;
+      return Response.json({ error: { code: 429, message: scenario.message, metadata: { raw: scenario.raw } } }, { status: 429, headers: { 'Retry-After': '60' } });
+    });
+    await assert.rejects(gateway.send('Sistema', [], freeModel.id), error => {
+      assert.equal(error.code, 'PROVIDER_LIMIT'); assert.match(error.message, scenario.expected);
+      assert.ok(!error.message.includes('contenido-privado'));
+      if (scenario.raw || !scenario.message.includes('per-day')) assert.match(error.message, /60 segundos/);
+      return true;
+    });
+    assert.equal(calls, 1);
+  }
+});

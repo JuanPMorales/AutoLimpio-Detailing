@@ -24,5 +24,10 @@ textarea { font: inherit; border: 1px solid #bac8db; border-radius: 5px; padding
 .source-list { font-size: 13px; }
 #activity-weights { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 #chosen-model { max-width: 600px; }
+.parameter-values dt { margin-top: 12px; font-weight: 700; }
+.parameter-values dd { margin: 4px 0 0; overflow-wrap: anywhere; }
+.model-parameters { margin: 14px 0; }
+.model-parameters summary { cursor: pointer; color: #2459b8; font-weight: 600; font-size: 14px; }
+.model-parameters summary:focus-visible { outline: 2px solid #2459b8; outline-offset: 3px; }
 @media (max-width: 850px) { .model-cards, .response-grid { grid-template-columns: 1fr; } }
 @media (max-width: 550px) { .grades, #activity-weights { grid-template-columns: 1fr; } }

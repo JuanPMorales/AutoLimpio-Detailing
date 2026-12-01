@@ -39,6 +39,32 @@ function readGrades() {
 }
 function weights() { return Object.fromEntries(criteria.map(c => [c.id, document.querySelector(`#importance-${c.id}`).valueAsNumber])); }
 
+function renderParameters() {
+  const values = document.querySelector('#activity-parameter-values'); values.replaceChildren();
+  const p = state.metadata?.parameters;
+  const rows = p ? [
+    ['Servicio de acceso', state.metadata.backend === 'openrouter' ? 'OpenRouter' : 'API compatible'],
+    ['Límite solicitado de salida', `${p.maxOutputTokens} tokens (puede incluir razonamiento)`],
+    ['Espera máxima de la API', `${p.timeoutMs / 1000} segundos`],
+    ['Contextos del proyecto', `${p.contextMode} · ${p.contextFiles} archivos; solo la pregunta del lavadero usa esos contextos`],
+    ['Temperatura', 'No fijada por la aplicación; valor predeterminado del proveedor'],
+    ['Restricción de precio', p.freeOnly ? 'Solo variantes :free con entrada y salida a cero' : 'No se aplica el catálogo gratuito en este modo'],
+    ['Alternativas automáticas', p.automaticFallback === false ? 'Deshabilitadas' : 'No definidas en este modo'],
+    ['Privacidad solicitada', p.dataCollection === 'deny' ? 'data_collection=deny; no garantiza retención cero' : 'Revisar política del proveedor']
+  ] : [['Conexión', 'Cargando configuración del servidor…']];
+  rows.push(['Protocolo', 'Cuatro preguntas iguales por modelo · tres modelos · doce pruebas'],
+    ['Pesos actuales', criteria.map(c => `${c.name}: ${weights()[c.id]} %`).join(' · ')],
+    ['Escala de notas', 'De 1 a 5, con evidencia. Sin información: dejar vacío.']);
+  rows.forEach(([name, value]) => { values.append(element('dt', name), element('dd', value)); });
+}
+
+document.querySelector('#activity-parameters-toggle').addEventListener('click', event => {
+  const panel = document.querySelector('#activity-parameters'); panel.hidden = !panel.hidden;
+  event.currentTarget.setAttribute('aria-expanded', String(!panel.hidden));
+  event.currentTarget.textContent = panel.hidden ? 'Ver parámetros y criterios' : 'Ocultar parámetros y criterios';
+  renderParameters();
+});
+
 function renderModels() {
   const container = document.querySelector('#model-cards'); container.replaceChildren();
   state.selected.forEach((id, index) => {
@@ -59,7 +85,14 @@ function renderModels() {
     card.append(element('p', model ? `ID: ${id}` : `Pendiente o no disponible: ${id || 'sin seleccionar'}`));
     card.append(element('p', `Desarrollador: ${model?.developer || 'pendiente de catálogo'}. Acceso: OpenRouter; no confundir con el proveedor de inferencia.`));
     card.append(element('p', model ? 'Entrada: USD 0/token · Salida: USD 0/token. Cuotas y disponibilidad pueden variar.' : 'No se puede ejecutar sin validar gratuidad.'));
-    if (model) { const link = element('a', 'Ficha y proveedores del modelo'); link.href = model.url; link.target = '_blank'; link.rel = 'noopener noreferrer'; card.append(link); }
+    if (model) {
+      const details = document.createElement('details'); details.className = 'model-parameters';
+      details.append(element('summary', 'Ver parámetros del modelo'));
+      details.append(element('p', `Contexto máximo: ${model.contextLength?.toLocaleString('es-CO') || 'no informado'} tokens.`));
+      details.append(element('p', `Parámetros admitidos: ${model.supportedParameters?.join(', ') || 'no informados'}. Son capacidades, no valores enviados automáticamente.`));
+      card.append(details);
+      const link = element('a', 'Ficha y proveedores del modelo'); link.href = model.url; link.target = '_blank'; link.rel = 'noopener noreferrer'; card.append(link);
+    }
     container.append(card);
   });
 }
@@ -131,6 +164,7 @@ function renderChoice() {
 }
 
 function calculate() {
+  renderParameters();
   readGrades(); const error = document.querySelector('#matrix-error');
   let rows;
   try {

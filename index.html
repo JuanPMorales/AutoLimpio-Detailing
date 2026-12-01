@@ -53,7 +53,7 @@
 
     <section class="contact section" id="contacto" aria-labelledby="contact-title"><div class="contact-heading"><p class="eyebrow">NOS VEMOS EN EL LAVADERO</p><h2 id="contact-title">Tu próximo lavado<br>empieza con un <span class="blue">hola.</span></h2><p>Consulta por tu servicio o coordina tu visita con un asesor.</p></div><div class="contact-details"><p class="demo-note">INFORMACIÓN DE EJEMPLO · NEGOCIO FICTICIO</p><dl><div><dt>Nombre del lavadero</dt><dd>AutoLimpio Detailing</dd></div><div><dt>Visítanos</dt><dd>Av. del Brillo 123, barrio Los Cedros, Bogotá</dd></div><div><dt>Horario de atención</dt><dd>Lunes a sábado: 8:00 a. m. – 6:00 p. m. · Domingos: 9:00 a. m. – 2:00 p. m.</dd></div><div><dt>Teléfono / WhatsApp</dt><dd>+57 300 000 0000</dd></div><div><dt>Redes sociales</dt><dd>@autolimpio.demo · AutoLimpio Detailing</dd></div><div><dt>Promociones</dt><dd>Martes de brillo: 15 % de descuento en lavado completo</dd></div></dl><p class="contact-note">Nombre, dirección, teléfono, redes y promociones ficticios para ilustrar el diseño. No se reciben reservas desde esta página.</p></div></section>
   </main>
-  <footer class="footer"><a class="logo" href="#inicio"><span aria-hidden="true">✦</span> autolimpio.</a><p>El cuidado se nota.</p><span>Diseño de muestra · Información editable</span><a href="#inicio">Volver al inicio</a></footer>
+  <footer class="footer"><a class="logo" href="#inicio"><span aria-hidden="true">✦</span> autolimpio.</a><p>El cuidado se nota.</p><span>Diseño de muestra · Información editable</span><a href="/actividad">Ver parámetros y comparar modelos</a><a href="#inicio">Volver al inicio</a></footer>
 
   <!-- El navegador llama al backend; la clave de la API permanece en el servidor. -->
   <details class="chat-widget">
@@ -61,6 +61,7 @@
     <section class="chat-panel" aria-label="Asistente virtual de IA">
       <header class="chat-top"><div><span class="chat-emblem" aria-hidden="true">✦</span><div><h2>Tu asistente de lavado</h2><p id="chat-connection">Comprobando conexión…</p></div></div><span class="preview-badge">DEMO</span></header>
       <div class="chat-model-picker" id="chat-model-picker" hidden><label for="chat-model">Modelo gratuito</label><select id="chat-model" disabled></select><p id="chat-catalog-status" class="chat-disclaimer"></p></div>
+      <div class="chat-parameter-tools"><button id="chat-parameters-toggle" type="button" aria-expanded="false" aria-controls="chat-parameters">Ver parámetros de IA</button><div id="chat-parameters" hidden><dl id="chat-parameter-values"></dl><p>Consulta de configuración: no envía preguntas ni muestra credenciales. Los parámetros admitidos no son valores aplicados automáticamente.</p><a href="/actividad">Abrir comparación de tres modelos</a></div></div>
       <div class="chat-privacy">
         <details><summary>Cómo funciona y qué se envía</summary><p id="chat-notice">El asistente requiere el servidor de la aplicación. No compartas datos personales.</p></details>
         <label class="chat-consent"><input id="chat-consent" type="checkbox" disabled> Leí el aviso y autorizo el envío de mis consultas a la IA para esta conversación.</label>

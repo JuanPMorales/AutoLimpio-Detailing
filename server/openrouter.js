@@ -5,6 +5,27 @@ import { ASSISTANT_SCHEMA } from './advisor.js';
 const MODELS_URL = 'https://openrouter.ai/api/v1/models';
 const zero = value => typeof value === 'string' && /^0+(\.0+)?([eE][+-]?\d+)?$/.test(value);
 
+function rateLimitMessage(error) {
+  // Clasificar sin mostrar cuerpos del proveedor, identificadores o mensajes privados.
+  let detail = error.error;
+  if (!detail) { try { detail = JSON.parse(error.body).error; } catch {} }
+  const message = String(detail?.message || '');
+  const upstream = String(detail?.metadata?.raw || '');
+  const retry = error.headers?.get('retry-after') || error.rawResponse?.headers?.get('retry-after');
+  const seconds = /^\d+$/.test(retry || '') ? Number(retry) : NaN;
+  const wait = Number.isSafeInteger(seconds) && seconds > 0 && seconds <= 86400
+    ? ` Espera ${seconds} segundos antes de reintentar.` : ' Espera antes de reintentar; no envíes varias consultas seguidas.';
+  if (/free-models-per-day|daily.*(?:limit|quota)|(?:limit|quota).*per day/i.test(message)) {
+    return 'OpenRouter indicó que se agotó la cuota diaria gratuita. Espera su renovación; cambiar de modelo no restablece esa cuota.';
+  }
+  if (/upstream|temporarily rate.limited|provider.*rate.limit/i.test(message + ' ' + upstream)) {
+    return 'El proveedor que ejecuta este modelo está limitado temporalmente (429).' + wait
+      + ' Puedes seleccionar manualmente otra variante :free; este error no confirma que se agotó tu cuota diaria.';
+  }
+  return 'OpenRouter o el proveedor del modelo rechazó la consulta por un límite de solicitudes (429).' + wait
+    + ' Puede ser un límite temporal o diario; este error por sí solo no confirma que se agotó tu cuota diaria.';
+}
+
 export function isFreeTextModel(model) {
   return typeof model?.id === 'string' && model.id.endsWith(':free')
     && zero(model.pricing?.prompt) && zero(model.pricing?.completion)
@@ -77,7 +98,7 @@ export function createOpenRouterGateway(config, fetchImpl = fetch) {
       const status = error.statusCode || error.rawResponse?.status;
       if (status === 401) throw new ProviderError(502, 'OpenRouter rechazó la clave. Revisa OPENROUTER_API_KEY y reinicia.', 'PROVIDER_AUTH');
       if (status === 402) throw new ProviderError(503, 'OpenRouter rechazó la cuota disponible. No se intentarán modelos de pago.', 'PROVIDER_CREDITS');
-      if (status === 429) throw new ProviderError(503, 'OpenRouter alcanzó un límite gratuito. Espera antes de reintentar.', 'PROVIDER_LIMIT');
+      if (status === 429) throw new ProviderError(503, rateLimitMessage(error), 'PROVIDER_LIMIT');
       if ([403, 404, 503].includes(status)) throw new ProviderError(503, 'No hay un endpoint gratuito disponible con las restricciones de privacidad. Elige otro :free o revisa su disponibilidad.', 'MODEL_UNAVAILABLE');
       throw new ProviderError(502, 'Falló la conexión con OpenRouter. No se cambió a otro modelo ni a una opción de pago.', 'CONNECTION_FAILED');
     }

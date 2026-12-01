@@ -9,6 +9,7 @@
   const modelSelect = document.querySelector('#chat-model');
   let selectedModel = '';
   let catalogReady = false;
+  let catalogModels = [];
   const suggestions = [...document.querySelectorAll('[data-question]')];
   let settings;
   let history = [];
@@ -17,6 +18,35 @@
   let generation = 0;
   let controller;
   let revocation = Promise.resolve();
+
+  function renderParameters() {
+    const list = document.querySelector('#chat-parameter-values'); list.replaceChildren();
+    if (!settings?.parameters) { list.textContent = 'Configuración no disponible.'; return; }
+    const p = settings.parameters;
+    const model = catalogModels.find(m => m.id === (selectedModel || settings.model));
+    const rows = [
+      ['Servicio de acceso', settings.backend === 'openrouter' ? 'OpenRouter' : 'API compatible'],
+      ['Modelo', selectedModel || settings.model], ['Desarrollador', model?.developer || 'No disponible en el catálogo'],
+      ['Contexto máximo del modelo', model?.contextLength ? `${model.contextLength.toLocaleString('es-CO')} tokens` : 'No disponible'],
+      ['Límite solicitado de salida', `${p.maxOutputTokens} tokens (puede incluir razonamiento)`],
+      ['Espera máxima de la API', `${p.timeoutMs / 1000} segundos`],
+      ['Recuperación de contexto', `${p.contextMode === 'rag' ? 'RAG por términos y sinónimos' : 'Contexto completo'} · ${p.contextFiles} archivos`],
+      ['Temperatura', 'No fijada por la aplicación; valor predeterminado del proveedor'],
+      ['Tarifa de entrada / salida', model ? `USD ${model.promptPrice} / ${model.completionPrice} por token` : 'Sin verificación de catálogo'],
+      ['Alternativa automática', p.automaticFallback === false ? 'Deshabilitada; no se cambia a modelos pagos' : 'No definida en este modo'],
+      ['Recopilación para entrenamiento', p.dataCollection === 'deny' ? 'Se solicita data_collection=deny; no garantiza retención cero' : 'Revisar política del proveedor'],
+      ['Parámetros admitidos por el modelo', model?.supportedParameters?.join(', ') || 'Sin información del catálogo']
+    ];
+    rows.forEach(([name, value]) => { const term = document.createElement('dt'); term.textContent = name;
+      const description = document.createElement('dd'); description.textContent = value; list.append(term, description); });
+  }
+
+  document.querySelector('#chat-parameters-toggle').addEventListener('click', event => {
+    const panel = document.querySelector('#chat-parameters'); panel.hidden = !panel.hidden;
+    event.currentTarget.setAttribute('aria-expanded', String(!panel.hidden));
+    event.currentTarget.textContent = panel.hidden ? 'Ver parámetros de IA' : 'Ocultar parámetros de IA';
+    renderParameters();
+  });
 
   function updateControls() {
     const enabled = Boolean(settings?.ready && (settings.backend !== 'openrouter' || catalogReady) && consent.checked && !busy);
@@ -92,6 +122,7 @@
       connection.textContent = 'Servidor no disponible';
       setStatus('Abre esta página desde el servidor de la aplicación (npm start).', true);
     }
+    renderParameters();
     updateControls();
   }
 
@@ -192,6 +223,7 @@
     document.querySelector('#chat-model-picker').hidden = false;
     try {
       const catalog = await request('/api/models', undefined, AbortSignal.timeout(15000));
+      catalogModels = catalog.models;
       modelSelect.replaceChildren();
       catalog.models.forEach(model => {
         const option = document.createElement('option'); option.value = model.id;
@@ -207,6 +239,7 @@
         modelSelect.disabled = false;
       }
       document.querySelector('#chat-catalog-status').textContent = 'Solo variantes :free verificadas. Sin cambios automáticos a modelos de pago.';
+      renderParameters();
       updateControls();
       if (!available) { modelSelect.disabled = false; setStatus('El modelo configurado ya no está en el catálogo. Elige otra variante gratuita.', true); }
     } catch {
